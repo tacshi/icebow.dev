@@ -1,0 +1,25 @@
+---
+/** Both computers' downloads. The reader's own comes first once the page knows which that is. */
+---
+
+<div class="downloads">
+  <a class="button" data-for="mac" href="/get/mac">Download for Mac</a>
+  <a class="button" data-for="windows" href="/get/windows">Download for Windows</a>
+  <a class="button" data-for="phone" href="/download#phones">Icebow on phones</a>
+</div>
+
+<style>
+  .downloads { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+  [data-for="phone"] { display: none; }
+  :global([data-system="windows"]) [data-for="windows"] { order: -1; }
+  :global([data-system="phone"]) [data-for="phone"] { display: inline-flex; }
+  :global([data-system="phone"]) [data-for="phone"] ~ *, :global([data-system="phone"]) .button:not([data-for="phone"]) { display: none; }
+  :global([data-system="mac"]) [data-for="windows"],
+  :global([data-system="windows"]) [data-for="mac"] {
+    background: transparent; color: var(--ink); border-color: var(--line);
+  }
+</style>
+
+<script>
+  import "../scripts/system.ts";
+</script>

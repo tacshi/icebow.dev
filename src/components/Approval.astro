@@ -1,0 +1,45 @@
+---
+/** A request to answer, as the app shows one, with the mark's bow telling what the session is doing. */
+import Mark from "./Mark.astro";
+import { requests } from "../lib/requests";
+const [first] = requests;
+---
+
+<div class="approval" data-approval data-state="asks">
+  <div class="status">
+    <Mark size={104} />
+    <p role="status" data-status>The agent needs you</p>
+  </div>
+  <div class="card">
+    <h3 data-why>{first.why}</h3>
+    <pre tabindex="0" aria-label="The command"><code data-command>{first.command}</code></pre>
+    <div class="answers" data-answers>
+      <button type="button" data-answer="allow" class="main">Allow</button>
+      <button type="button" data-answer="always" hidden={!first.always}>Always allow</button>
+      <button type="button" data-answer="deny" class="deny">Deny</button>
+    </div>
+    <div class="answers" data-next hidden>
+      <button type="button" data-another>Show another</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .approval { display: grid; gap: 1.75rem; --bow: var(--needs-you); }
+  .approval[data-state="works"] { --bow: var(--running); }
+  .status { display: flex; align-items: center; gap: 1.5rem; }
+  .status p { font: 640 1.25rem/1.3 var(--display); font-stretch: 108%; }
+  .card { background: var(--asks); border-radius: 22px; padding: 1.5rem; display: grid; gap: 1rem; min-height: 14.5rem; align-content: start; transition: background-color 0.3s; }
+  [data-state="works"] .card { background: var(--raised); }
+  .card pre { background: light-dark(#fff, #16182a); border-radius: 10px; padding: 0.8rem 1rem; overflow-x: auto; font-size: 0.9375rem; }
+  .answers { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .answers[hidden], button[hidden] { display: none; }
+  button { min-height: 2.75rem; padding: 0.5rem 1.15rem; border-radius: 12px; border: 1px solid var(--line); background: light-dark(#fff, #16182a); color: var(--ink); font: 560 1rem/1.2 var(--text); cursor: pointer; }
+  button:hover { border-color: var(--soft); }
+  .main { background: var(--ink); color: var(--page); border-color: transparent; }
+  .deny { color: light-dark(#a3241c, #ff9d92); }
+</style>
+
+<script>
+  import "../scripts/approval.ts";
+</script>

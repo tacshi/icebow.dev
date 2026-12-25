@@ -1,0 +1,88 @@
+---
+import Base from "../layouts/Base.astro";
+import { ANDROID_BETA, RELEASES, REPOSITORY, TESTFLIGHT } from "../lib/site";
+---
+
+<Base title="Download Icebow" description="Icebow for Mac and Windows, and the betas for iPhone, iPad and Android.">
+  <article class="wrap">
+    <h1>Download Icebow</h1>
+    <div class="computers">
+      <section data-for="mac">
+        <h2>Mac</h2>
+        <p class="soft">Apple silicon, macOS 14 or later</p>
+        <a class="button" href="/get/mac">Download for Mac</a>
+        <p class="soft">Open the disk image and drag Icebow to Applications.</p>
+      </section>
+      <section data-for="windows">
+        <h2>Windows</h2>
+        <p class="soft">64-bit (x64), Windows 10 version 1809 or later</p>
+        <a class="button" href="/get/windows">Download for Windows</a>
+        <p class="soft">
+          The installer isn't signed yet, so Windows asks first: choose <strong>More info</strong>, then
+          <strong>Run anyway</strong>.
+        </p>
+      </section>
+    </div>
+    <p class="after soft">
+      Icebow finds the agents on your computer and helps you sign in to them. You need
+      <a href="https://git-scm.com">Git</a> and an account with at least one agent. It keeps itself up to date after
+      that. Earlier versions and checksums are with <a href={RELEASES}>the releases on GitHub</a>.
+    </p>
+
+    <section id="phones">
+      <h2>Phones and tablets</h2>
+      <p class="soft intro">
+        The phone apps are in beta. They show and drive the sessions on your computers, so set up Icebow on one first,
+        then pair them in <strong>Settings → Devices</strong>.
+      </p>
+      <dl>
+        <div>
+          <dt>iPhone and iPad</dt>
+          <dd>
+            {TESTFLIGHT
+              ? <><a href={TESTFLIGHT}>Join the beta in TestFlight</a> <span class="soft">iOS or iPadOS 15 or later</span></>
+              : <span class="soft">The TestFlight beta opens soon.</span>}
+          </dd>
+        </div>
+        <div>
+          <dt>Android</dt>
+          <dd>
+            {ANDROID_BETA
+              ? <><a href="/get/android">Download the APK</a> <span class="soft">Android 8 or later</span></>
+              : <span class="soft">The beta opens soon.</span>}
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section>
+      <h2>A server, or your own build</h2>
+      <p class="soft intro">
+        Icebow's host also runs by itself on a machine without a screen. See
+        <a href={`${REPOSITORY}/blob/main/docs/self-hosting.md`}>running parts of Icebow yourself</a> and
+        <a href={`${REPOSITORY}/blob/main/docs/development.md`}>building it from source</a>.
+      </p>
+    </section>
+  </article>
+</Base>
+
+<style>
+  article { padding-block: 3.5rem 7rem; }
+  .computers { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 5rem); margin-top: 3rem; }
+  .computers section { display: grid; gap: 0.9rem; justify-items: start; align-content: start; border-top: 4px solid var(--line); padding-top: 1.5rem; }
+  :global([data-system="mac"]) [data-for="mac"], :global([data-system="windows"]) [data-for="windows"] { border-color: var(--running); }
+  :global([data-system="windows"]) [data-for="windows"] { order: -1; }
+  h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
+  .after { max-width: 46rem; margin-top: 2.5rem; }
+  section[id], section[id] ~ section { margin-top: 5rem; }
+  .intro { max-width: 46rem; margin-top: 1rem; }
+  dl { margin-top: 1.5rem; max-width: 46rem; }
+  dl div { display: grid; grid-template-columns: 12rem 1fr; gap: 0.25rem 1.5rem; border-top: 1px solid var(--line); padding-block: 1rem; }
+  dt { font-weight: 600; }
+  dd { margin: 0; }
+  @media (max-width: 44rem) { .computers { grid-template-columns: 1fr; } dl div { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import "../scripts/system.ts";
+</script>

@@ -1,0 +1,80 @@
+---
+import "../styles/global.css";
+import Mark from "../components/Mark.astro";
+import { ISSUES, REPOSITORY } from "../lib/site";
+
+interface Props { title: string; description: string; hero?: boolean }
+const { title, description, hero = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/");
+const page = new URL(path, Astro.site).href;
+const links = [
+  { href: "/download", label: "Download" },
+  { href: "/changelog", label: "What's new" },
+  { href: REPOSITORY, label: "GitHub" },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={page} />
+    <link rel="icon" href="/favicon.png" sizes="96x96" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#2413a8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1033" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={page} />
+    <meta property="og:image" content={new URL("/og.png", Astro.site).href} />
+    <meta property="og:image:alt" content="Icebow's agent leaning on its workbench under a pale rainbow" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the page</a>
+    <header class:list={["top", { sky: hero }]}>
+      <div class="wrap bar">
+        <a class="home" href="/" aria-label="Icebow"><Mark size={34} /><span>Icebow</span></a>
+        <nav aria-label="Pages">
+          {links.map(({ href, label }) => <a href={href} aria-current={href === path ? "page" : undefined}>{label}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <div class="wrap foot">
+        <p class="soft">
+          Icebow is open source under the Apache License 2.0. The names of the agents and services it works with
+          belong to their owners, who are not affiliated with Icebow.
+        </p>
+        <nav aria-label="More">
+          <a href="/privacy">Privacy</a>
+          <a href={`${REPOSITORY}/tree/main/docs`}>Documentation</a>
+          <a href={ISSUES}>Report a problem</a>
+          <a href={`${REPOSITORY}/blob/main/SECURITY.md`}>Security</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .top { position: relative; z-index: 2; }
+  .top.sky { background: transparent; position: absolute; inset: 0 0 auto; --bow: #6fd4ff; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.1rem; }
+  .home { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; color: var(--ink); text-decoration: none; font: 680 1.2rem/1 var(--display); font-stretch: 112%; letter-spacing: -0.01em; }
+  .bar nav { display: flex; gap: clamp(0.9rem, 2.6vw, 1.9rem); }
+  .bar nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); text-decoration: none; font-weight: 500; font-size: 1rem; white-space: nowrap; }
+  .bar nav a:hover, .bar nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
+  footer { border-top: 1px solid var(--line); padding-block: 2.5rem 3rem; font-size: 0.9375rem; }
+  .foot { display: grid; gap: 1.25rem 3rem; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+  .foot p { max-width: 34rem; }
+  .foot nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
+  .foot nav a { color: var(--ink); text-decoration-color: var(--line); display: inline-flex; align-items: center; min-height: 2.25rem; }
+  @media (max-width: 52rem) { .foot { grid-template-columns: 1fr; } }
+  @media (max-width: 26rem) { .home span { display: none; } }
+</style>

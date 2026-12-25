@@ -1,0 +1,182 @@
+---
+import changesDark from "../assets/shots/dark-changes.webp";
+import glanceDark from "../assets/shots/dark-glance.webp";
+import changesLight from "../assets/shots/light-changes.webp";
+import glanceLight from "../assets/shots/light-glance.webp";
+import Approval from "../components/Approval.astro";
+import Devices from "../components/Devices.astro";
+import Downloads from "../components/Downloads.astro";
+import Mascot from "../components/Mascot.astro";
+import Shot from "../components/Shot.astro";
+import Base from "../layouts/Base.astro";
+import { REPOSITORY } from "../lib/site";
+
+const agents = ["Claude Code", "Codex", "Antigravity", "OpenCode", "Grok Build", "GitHub Copilot", "Pi", "Factory Droid", "Amp", "Trae", "OMP"];
+const beside = [
+  ["Changes", "Every line an agent touched, file by file. Comment on one and it goes back to the agent."],
+  ["Terminals", "Real ones, in the session's own folder, that stay open when you close the window."],
+  ["Preview", "Your dev server beside the conversation. The agent can look at the page and try it too."],
+  ["Canvases", "Pages an agent draws for you: a plan, a chart, a prototype to click through."],
+  ["Pull requests", "Read, review and merge on GitHub, GitLab, Codeberg, Gitea, Forgejo and Bitbucket."],
+  ["Plugins", "Linear, Notion, Slack, Discord, Figma, Jira and Azure DevOps, or one you write."],
+];
+---
+
+<Base
+  hero
+  title="Icebow: one workspace for all your coding agents"
+  description="Run Claude Code, Codex, Antigravity and other coding agents side by side, on every computer you own, and answer them from your phone. Free and open source for Mac and Windows."
+>
+  <section class="hero">
+    <div class="sky backdrop"></div>
+    <div class="wrap">
+      <div class="stage sky-ink">
+        <div class="words">
+          <h1>One workspace for all your coding agents</h1>
+          <p class="lead">
+            Run Claude Code, Codex and the rest side by side, on every computer you own. Look in, answer them or start
+            something new from any of them, or from your phone.
+          </p>
+          <Downloads />
+          <p class="terms">Free and open source.</p>
+        </div>
+        <div class="agent"><Mascot id="hero" class="figure" /></div>
+      </div>
+      <div class="window">
+        <Shot
+          light={changesLight} dark={changesDark} eager sizes="(min-width: 80rem) 76rem, 94vw"
+          alt="Icebow with a finished session open: sessions from two computers on the left, the agent's answer in the middle, and the lines it changed on the right."
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap agents">
+    <h2>Bring the agents you already use</h2>
+    <ul>{agents.map((agent) => <li>{agent}</li>)}</ul>
+    <p class="soft">
+      They run on your own computer, with your own sign-ins and plans, and any agent that speaks the
+      <a href="https://agentclientprotocol.com">Agent Client Protocol</a> fits in beside them. When one runs out, a
+      session carries on with another.
+    </p>
+  </section>
+
+  <section class="wrap glance">
+    <h2>See what all of them are doing</h2>
+    <p class="soft">
+      Glance shows each running session as a card: what it is on now, how far through its plan it is, and whether it
+      waits for you. Each can work in its own copy of your project, so several share one repository without a clash.
+    </p>
+    <div class="strip" role="region" aria-label="Glance" tabindex="0">
+      <Shot
+        light={glanceLight} dark={glanceDark} sizes="(min-width: 80rem) 76rem, 64rem"
+        alt="Four sessions as cards. Two ask for an answer: to add a library and to renew a certificate. Two are working, one through a benchmark and one through a translation."
+      />
+    </div>
+  </section>
+
+  <section class="wrap asks">
+    <div>
+      <h2>It asks before it matters</h2>
+      <p class="soft">
+        Guardian lets an agent get on with safe, local work and brings you the rest. Answer on the spot, or from the
+        notice on your phone.
+      </p>
+      <dl>
+        <div><dt>Goes ahead</dt><dd>Reading, edits in the project, builds and tests</dd></div>
+        <div><dt>Always asks</dt><dd>Merges, force-pushes and deletions</dd></div>
+      </dl>
+    </div>
+    <Approval />
+  </section>
+
+  <section class="wrap devices">
+    <h2>All your computers, as one</h2>
+    <Devices />
+    <div class="columns">
+      <p><strong>Pair with a code.</strong> <span class="soft">Devices find each other at home, over Tailscale, or through a relay when you are away.</span></p>
+      <p><strong>Close the window.</strong> <span class="soft">Agents run in the background on the computer you chose, so a session goes on without it.</span></p>
+      <p><strong>Nobody in between.</strong> <span class="soft">What your devices say to each other is encrypted from end to end. A relay can't read it.</span></p>
+    </div>
+  </section>
+
+  <section class="wrap beside">
+    <h2>Everything else is beside the conversation</h2>
+    <dl>{beside.map(([name, what]) => <div><dt>{name}</dt><dd class="soft">{what}</dd></div>)}</dl>
+  </section>
+
+  <section class="sky yours">
+    <div class="wrap">
+      <h2>Your code stays on your computers</h2>
+      <p class="soft">
+        There is no Icebow account and nothing about you is collected. Sessions, files and keys are kept on your own
+        machines, and the whole of Icebow is open for you to read.
+      </p>
+      <p class="more"><a href="/privacy">What leaves your computer, and when</a> <a href={REPOSITORY}>Read the source</a></p>
+      <Downloads />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; padding-top: 5.5rem; }
+  .backdrop { position: absolute; inset: 0 0 clamp(5rem, 16vw, 15rem); }
+  .hero .wrap { position: relative; }
+  .sky-ink { --ink: #fff; --soft: #dbe5ff; --line: #ffffff59; --accent: #fff; --accent-ink: #2413a8; color: #fff; }
+  .stage { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 2rem; align-items: end; }
+  .words { padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(2.5rem, 5vw, 4.5rem); }
+  .lead { margin-block: 1.4rem 2rem; max-width: 34rem; font-size: clamp(1.125rem, 1.6vw, 1.3rem); color: var(--soft); }
+  .terms { margin-top: 1rem; color: var(--soft); }
+  .agent { margin-right: clamp(0rem, 3vw, 2.5rem); position: relative; z-index: 1; }
+  .agent :global(.mascot) { width: 100%; height: auto; }
+  /* The hands start above the window's edge and reach over it; the margins keep that edge where the picture ends. */
+  .agent :global(.mascot-hands) { width: 100%; height: auto; margin-block: -5.39% -11.77%; animation: grip 0.45s 0.75s ease-out both; }
+  .agent :global(.bow) { animation: rise 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+  .agent :global(.body) { animation: rise 0.9s 0.12s cubic-bezier(0.2, 1.1, 0.3, 1) both; }
+  .agent :global(.eyes) { transform: translate(-12px, 0); transition: transform 0.18s ease-out; }
+  @keyframes rise { from { transform: translateY(100%); } }
+  @keyframes grip { from { transform: translateY(45%); opacity: 0; } }
+  .window { position: relative; border-radius: clamp(6px, 0.95vw, 13px); box-shadow: 0 1.5rem 4rem -1rem #0b124a80, 0 0 0 1px #0b124a1f; background: var(--raised); }
+
+  section:not(.hero) { margin-top: clamp(5.5rem, 12vw, 10rem); }
+  .agents ul { list-style: none; padding: 0; margin-block: 1.75rem 1.5rem; display: flex; flex-wrap: wrap; gap: 0.35rem 1.6rem; font: 560 clamp(1.25rem, 2.7vw, 2.1rem)/1.35 var(--display); font-stretch: 108%; letter-spacing: -0.015em; color: var(--accent); }
+  .agents p { max-width: 44rem; }
+
+  .glance p { margin-top: 1.25rem; max-width: 46rem; }
+  .strip { margin-top: 2.25rem; overflow-x: auto; border-radius: 20px; background: light-dark(#fbfaf9, #161616); border: 1px solid var(--line); padding: 0.75rem; }
+  .strip :global(img) { width: 100%; min-width: 62rem; }
+
+  .asks { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .asks > div > p { margin-top: 1.25rem; }
+  dt { font: 640 1.125rem/1.35 var(--display); font-stretch: 108%; }
+  .asks dl { margin-top: 2rem; display: grid; gap: 1rem; }
+  .asks dl div { border-top: 1px solid var(--line); padding-top: 1rem; }
+  dd { margin: 0.2rem 0 0; }
+
+  .devices { text-align: center; }
+  .devices :global(figure) { max-width: 60rem; margin: 2rem auto 0; }
+  .columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-top: 3rem; text-align: left; }
+
+  .beside { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); gap: clamp(2rem, 5vw, 4.5rem); }
+  .beside dl { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3rem; }
+
+  .yours { padding-block: clamp(4rem, 9vw, 7.5rem); }
+  .yours p { max-width: 38rem; margin-top: 1.25rem; font-size: 1.1875rem; }
+  .yours .more { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; font-size: 1.0625rem; margin-bottom: 2.25rem; }
+  .yours + :global(*) { margin-top: 0; }
+
+  @media (max-width: 56rem) {
+    .stage { grid-template-columns: 1fr; gap: 0; }
+    .words { padding-bottom: 2rem; }
+    .agent { width: min(68%, 20rem); margin-inline: auto; }
+    .asks, .beside { grid-template-columns: 1fr; }
+    .columns { grid-template-columns: 1fr; gap: 1.25rem; }
+  }
+  @media (max-width: 36rem) {
+    .beside dl { grid-template-columns: 1fr; gap: 1.5rem; }
+  }
+</style>
+
+<script>
+  import "../scripts/mascot.ts";
+</script>

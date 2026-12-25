@@ -1,0 +1,19 @@
+---
+import { Content } from "../content/changelog.md";
+import Base from "../layouts/Base.astro";
+import { RELEASES } from "../lib/site";
+---
+
+<Base title="What's new · Icebow" description="What changed in each version of Icebow.">
+  <article class="wrap">
+    <h1>What's new</h1>
+    <div class="prose"><Content /></div>
+    <p class="all"><a href={RELEASES}>Every release on GitHub</a></p>
+  </article>
+</Base>
+
+<style>
+  article { padding-block: 3.5rem 7rem; }
+  h1 { margin-bottom: 2rem; }
+  .all { margin-top: 3rem; }
+</style>

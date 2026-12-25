@@ -1,0 +1,21 @@
+---
+import Mascot from "../components/Mascot.astro";
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Page not found · Icebow" description="There is no page at this address.">
+  <section class="wrap">
+    <Mascot id="lost" />
+    <div class="bench"></div>
+    <h1>There is nothing here</h1>
+    <p class="soft">The page may have moved. <a href="/">Go to the start</a> or <a href="/download">download Icebow</a>.</p>
+  </section>
+</Base>
+
+<style>
+  section { padding-block: 4rem 7rem; text-align: center; }
+  section :global(.mascot) { width: 16rem; height: auto; margin: auto; }
+  section :global(.mascot-hands) { width: 16rem; height: auto; margin: -0.86rem auto -1.9rem; position: relative; }
+  .bench { height: 0.65rem; width: 22rem; max-width: 100%; border-radius: 1rem; background: light-dark(#bfe4fb, #2b6aa8); margin: 0 auto 2.5rem; }
+  h1 { font-size: clamp(2rem, 5vw, 3.25rem); margin-bottom: 1rem; }
+</style>

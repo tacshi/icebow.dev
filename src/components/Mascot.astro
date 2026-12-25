@@ -1,0 +1,56 @@
+---
+/**
+ * The agent of Icebow's icon under its bow, drawn from the icon's own geometry (docs/brand/icons.py in
+ * the app's repository). The bottom of the picture is the top edge of whatever it leans on, and the
+ * hands reach over it.
+ */
+interface Props { class?: string; id?: string }
+const { class: name, id = "agent" } = Astro.props;
+const bow = [
+  [0, "#2FB4FF"], [0.2, "#5CE4FF"], [0.42, "#A2FAE0"], [0.6, "#FFF5BC"], [0.78, "#FFB98C"], [1, "#FF66AA"],
+] as const;
+const INNER = 284 / 400;
+---
+
+<svg class:list={["mascot", name]} viewBox="104 212 816 512" aria-hidden="true">
+  <defs>
+    <radialGradient id={`${id}-bow`} gradientUnits="userSpaceOnUse" cx="512" cy="620" r="400">
+      {bow.map(([at, colour]) => <stop offset={INNER + at * (1 - INNER)} stop-color={colour} />)}
+    </radialGradient>
+    <linearGradient id={`${id}-bow-legs`} gradientUnits="userSpaceOnUse" x1="112" x2="912" y1="0" y2="0">
+      {[...bow].reverse().map(([at, colour]) => <stop offset={((1 - at) * (400 - 284)) / 800} stop-color={colour} />)}
+      {bow.map(([at, colour]) => <stop offset={1 - ((1 - at) * (400 - 284)) / 800} stop-color={colour} />)}
+    </linearGradient>
+    <linearGradient id={`${id}-ice`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" /><stop offset="0.45" stop-color="#EEF4FF" /><stop offset="1" stop-color="#9DC0FF" />
+    </linearGradient>
+    <linearGradient id={`${id}-eye`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B0E57" /><stop offset="1" stop-color="#4A2FB8" />
+    </linearGradient>
+    <filter id={`${id}-soft`} x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#14087A" flood-opacity="0.35" />
+    </filter>
+  </defs>
+  <g class="bow">
+    <path d="M112 620a400 400 0 0 1 800 0h-116a284 284 0 0 0-568 0Z" fill={`url(#${id}-bow)`} />
+    <path d="M112 619h116v105H112ZM796 619h116v105H796Z" fill={`url(#${id}-bow-legs)`} />
+    <path d="M114 724V620a398 398 0 0 1 796 0v104" fill="none" stroke="#fff" stroke-opacity="0.65" stroke-width="4" />
+  </g>
+  <g class="body">
+    <path d="M228 760V620a284 284 0 0 1 568 0v140Z" fill={`url(#${id}-ice)`} />
+    <g class="eyes">
+      <ellipse cx="472" cy="554" rx="34" ry="59" fill={`url(#${id}-eye)`} />
+      <ellipse cx="602" cy="554" rx="34" ry="59" fill={`url(#${id}-eye)`} />
+    </g>
+  </g>
+</svg>
+<svg class:list={["mascot-hands", name]} viewBox="104 680 816 140" aria-hidden="true">
+  <g filter={`url(#${id}-soft)`}>
+    <ellipse cx="316" cy="746" rx="68" ry="55" fill={`url(#${id}-ice)`} />
+    <ellipse cx="708" cy="746" rx="68" ry="55" fill={`url(#${id}-ice)`} />
+  </g>
+</svg>
+
+<style>
+  .mascot-hands { overflow: visible; }
+</style>

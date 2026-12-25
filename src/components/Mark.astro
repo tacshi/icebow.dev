@@ -1,0 +1,24 @@
+---
+/** The one-colour mark. Its bow alone takes the colour of what the sessions are doing. */
+interface Props { size?: number; class?: string }
+const { size = 32, class: name } = Astro.props;
+---
+
+<svg class:list={["mark", name]} viewBox="86 194 852 700" width={size} height={size * (700 / 852)} aria-hidden="true">
+  <path
+    class="mark-bow"
+    d="M112 712V612a400 400 0 0 1 800 0v100h-92V612a308 308 0 0 0-616 0v100Z"
+  />
+  <path
+    class="mark-ink"
+    fill-rule="evenodd"
+    d="M264 712V612a248 248 0 0 1 496 0v100ZM473 488c-22 0-40 28-40 63s18 63 40 63 40-28 40-63-18-63-40-63Zm142 0c-22 0-40 28-40 63s18 63 40 63 40-28 40-63-18-63-40-63Z"
+  />
+  <rect class="mark-ink" x="92" y="770" width="840" height="100" rx="50" />
+</svg>
+
+<style>
+  .mark { display: block; flex: none; overflow: visible; }
+  .mark-bow { fill: var(--bow, #27a6e1); transition: fill 0.4s; }
+  .mark-ink { fill: currentColor; }
+</style>

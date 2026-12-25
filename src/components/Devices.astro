@@ -1,0 +1,47 @@
+---
+/** Paired computers and a phone standing on the ice, each linked to the others by a bow. */
+const spots = [130, 410, 690, 910];
+const bows = [
+  { from: 0, to: 3, colour: "#ff8fb0" }, { from: 0, to: 2, colour: "#ffb98c" }, { from: 1, to: 3, colour: "#f3d774" },
+  { from: 0, to: 1, colour: "#6fe3c0" }, { from: 1, to: 2, colour: "#5cd4ff" }, { from: 2, to: 3, colour: "#2fb4ff" },
+];
+const names = ["Studio PC", "MacBook", "Attic server", "Your phone"];
+const GROUND = 430;
+const HEADS = [318, 340, 322, 338];
+---
+
+<figure data-arcs="there">
+  <svg viewBox="0 -70 1040 540" role="img" aria-label="A PC, a MacBook, a server and a phone, each linked directly to every other.">
+    <g fill="none" stroke-width="7" stroke-linecap="round">
+      {bows.map(({ from, to, colour }, i) => {
+        const [a = 0, b = 0, ha = 0, hb = 0] = [spots[from], spots[to], HEADS[from], HEADS[to]];
+        const lift = 60 + (b - a) * 0.52;
+        return <path class="arc" pathLength="1" style={`--i:${i}`} stroke={colour} d={`M${a} ${ha - 14}C${a} ${ha - 14 - lift} ${b} ${hb - 14 - lift} ${b} ${hb - 14}`} />;
+      })}
+    </g>
+    <g class="things">
+      <rect x="50" y="318" width="160" height="92" rx="9" /><path d="M130 410v18M96 430h68" />
+      <rect x="342" y="340" width="136" height="80" rx="8" /><path d="M316 430h188" />
+      <rect x="636" y="322" width="108" height="50" rx="8" /><rect x="636" y="380" width="108" height="50" rx="8" /><path d="M656 347h28M656 405h28" /><circle cx="724" cy="347" r="3" /><circle cx="724" cy="405" r="3" />
+      <rect x="883" y="338" width="54" height="92" rx="11" /><path d="M903 418h14" />
+    </g>
+    <rect class="ground" x="0" y={GROUND + 6} width="1040" height="8" rx="4" />
+  </svg>
+  <figcaption aria-hidden="true">{names.map((name, i) => <span style={`left:${(spots[i] ?? 0) / 10.4}%`}>{name}</span>)}</figcaption>
+</figure>
+
+<style>
+  figure { margin: 0; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  .things { fill: var(--raised); stroke: var(--ink); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+  .ground { fill: light-dark(#bfe4fb, #2b6aa8); }
+  .arc { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  [data-arcs="waiting"] .arc { stroke-dashoffset: 1; }
+  [data-arcs="drawn"] .arc { transition: stroke-dashoffset 1s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--i) * 0.12s); }
+  figcaption { position: relative; height: 1.6rem; margin-top: 0.4rem; font-size: clamp(0.72rem, 2.1vw, 1rem); font-weight: 500; }
+  figcaption span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+</style>
+
+<script>
+  import "../scripts/arcs.ts";
+</script>
