@@ -1,11 +1,17 @@
 ---
+import type { Messages } from "../lib/i18n";
 /** Interactive Guardian prompt modelled directly on Icebow's live session approval card. */
 import Mark from "./Mark.astro";
-import { requests } from "../lib/requests";
+import Inline from "./Inline.astro";
+import { examples } from "../lib/requests";
+
+interface Props { t: Messages }
+const { t } = Astro.props;
+const requests = examples(t);
 const [first] = requests;
 ---
 
-<div class="approval-shell" data-approval data-state="asks">
+<div class="approval-shell" data-approval={JSON.stringify(requests)} data-working={t.working} data-skipped={t.skipped} data-state="asks">
   <div class="shell-bar">
     <div class="session-id">
       <Mark size={20} />
@@ -13,29 +19,29 @@ const [first] = requests;
       <span class="slash">/</span>
       <code class="wt">w-pxkmjh</code>
     </div>
-    <span class="pill" role="status" data-status>Needs you</span>
+    <span class="pill" role="status" data-status>{t.needs}</span>
   </div>
 
   <div class="trace" aria-hidden="true">
-    <div class="step"><span class="check">✓</span><span>Works on branch <code>w-pxkmjh</code> in its own folder</span></div>
-    <div class="step"><span class="check">✓</span><span>Edited <code>src/moon.js</code> <span class="diff-add">+2</span> <span class="diff-del">−2</span></span></div>
+    <div class="step"><span class="check">✓</span><span><Inline text={t.branch} /></span></div>
+    <div class="step"><span class="check">✓</span><span><Inline text={t.edited} /> <span class="diff-add">+2</span> <span class="diff-del">−2</span></span></div>
   </div>
 
   <div class="card">
     <div class="card-top">
-      <span class="card-kicker" data-kicker>Guardian paused before running</span>
+      <span class="card-kicker" data-kicker>{t.paused}</span>
       <span class="counter" data-counter>1 / {requests.length}</span>
     </div>
     <h3 data-why>{first.why}</h3>
-    <pre tabindex="0" aria-label="The command"><span class="prompt" aria-hidden="true">$</span><code data-command>{first.command}</code></pre>
-    <p class="where">On Studio PC · in <code>tidepool</code></p>
+    <pre tabindex="0" aria-label={t.command}><span class="prompt" aria-hidden="true">$</span><code data-command>{first.command}</code></pre>
+    <p class="where"><Inline text={t.where} /></p>
     <div class="answers" data-answers>
-      <button type="button" data-answer="allow" class="main">Allow</button>
-      <button type="button" data-answer="always" hidden={!first.always}>Always allow</button>
-      <button type="button" data-answer="deny" class="deny">Deny</button>
+      <button type="button" data-answer="allow" class="main">{t.allow}</button>
+      <button type="button" data-answer="always" hidden={!first.always}>{t.always}</button>
+      <button type="button" data-answer="deny" class="deny">{t.deny}</button>
     </div>
     <div class="answers" data-next hidden>
-      <button type="button" data-another class="next-btn">Try another example →</button>
+      <button type="button" data-another class="next-btn">{t.another}</button>
     </div>
   </div>
 </div>
@@ -54,13 +60,13 @@ const [first] = requests;
   .approval-shell[data-state="works"] { --bow: var(--running); }
 
   .shell-bar {
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
     gap: 0.75rem; padding-bottom: 0.85rem;
     border-bottom: 1px solid var(--line);
   }
   .session-id {
     display: flex; align-items: center; gap: 0.45rem;
-    font-size: 0.875rem; min-width: 0;
+    font-size: 0.875rem;
   }
   .repo { font-weight: 600; color: var(--accent); }
   .slash { color: var(--muted); }
@@ -110,7 +116,7 @@ const [first] = requests;
     color: var(--asks-ink);
   }
   [data-state="works"] .card-top { color: var(--accent); }
-  .counter { color: var(--muted); }
+  .counter { white-space: nowrap; color: var(--muted); }
 
   .card pre {
     display: flex; align-items: center; gap: 0.55rem;

@@ -1,4 +1,4 @@
-import { requests } from "../lib/requests";
+import type { examples } from "../lib/requests";
 
 const root = document.querySelector<HTMLElement>("[data-approval]");
 const part = (name: string) => root?.querySelector<HTMLElement>(`[data-${name}]`) ?? undefined;
@@ -8,6 +8,9 @@ const [status, kicker, counter, why, command, answers, next] = [
 const always = root?.querySelector<HTMLElement>('[data-answer="always"]');
 
 if (root && status && why && command && answers && next && always) {
+  const requests: ReturnType<typeof examples> = JSON.parse(root.dataset.approval!);
+  const needs = status.textContent;
+  const paused = kicker?.textContent ?? "";
   let at = 0;
   const now = () => requests[at % requests.length] ?? requests[0];
 
@@ -15,8 +18,8 @@ if (root && status && why && command && answers && next && always) {
     const index = at % requests.length;
     const request = now();
     root.dataset.state = "asks";
-    status.textContent = "Needs you";
-    if (kicker) kicker.textContent = "Guardian paused before running";
+    status.textContent = needs;
+    if (kicker) kicker.textContent = paused;
     if (counter) counter.textContent = `${index + 1} / ${requests.length}`;
     why.textContent = request.why;
     command.textContent = request.command;
@@ -30,7 +33,7 @@ if (root && status && why && command && answers && next && always) {
     if (!given) return;
     root.dataset.state = "works";
     const outcome = given === "deny" ? now().denied : now().allowed;
-    status.textContent = given === "deny" ? "Skipped" : "Working";
+    status.textContent = given === "deny" ? root.dataset.skipped! : root.dataset.working!;
     if (kicker) kicker.textContent = outcome;
     answers.hidden = true;
     next.hidden = false;

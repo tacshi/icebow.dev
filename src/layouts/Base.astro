@@ -3,25 +3,34 @@ import "../styles/global.css";
 import Mark from "../components/Mark.astro";
 import { ISSUES, RELEASES, REPOSITORY } from "../lib/site";
 
-interface Props { title: string; description: string; hero?: boolean }
-const { title, description } = Astro.props;
+import LanguagePicker from "../components/LanguagePicker.astro";
+import { catalogs, languages, type Locale } from "../lib/i18n";
+
+interface Props { title: string; description: string; hero?: boolean; lang?: Locale }
+const { title, description, hero, lang } = Astro.props;
+const t = catalogs[lang ?? "en"];
+const home = lang ? `/${lang}` : "/";
 const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/");
 const page = new URL(path, Astro.site).href;
 const links = [
-  { href: "/changelog", label: "What's new" },
-  { href: `${REPOSITORY}/tree/main/docs`, label: "Docs" },
+  { href: "/changelog", label: t.news },
+  { href: `${REPOSITORY}/tree/main/docs`, label: t.docs },
   { href: REPOSITORY, label: "GitHub" },
 ];
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={lang ?? "en"}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={page} />
+    {hero && Object.keys(languages).map(code => (
+      <link rel="alternate" hreflang={code} href={new URL(`/${code}`, Astro.site).href} />
+    ))}
+    {hero && <link rel="alternate" hreflang="x-default" href={Astro.site} />}
     <link rel="icon" href="/favicon.png" sizes="96x96" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)" />
@@ -31,25 +40,26 @@ const links = [
     <meta property="og:description" content={description} />
     <meta property="og:url" content={page} />
     <meta property="og:image" content={new URL("/og.png", Astro.site).href} />
-    <meta property="og:image:alt" content="Icebow: one workspace for all your coding agents" />
+    <meta property="og:image:alt" content={t.title} />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to the page</a>
+    <a class="skip" href="#main">{t.skip}</a>
     <header class="top">
       <div class="wrap bar">
         <div class="brand">
-          <a class="home" href="/" aria-label="Icebow">
+          <a class="home" href={home} aria-label="Icebow">
             <span class="badge"><Mark size={22} /></span>
             <span class="word">Icebow</span>
           </a>
-          <a class="release" href="/changelog" aria-label="Version 0.1 release notes">v0.1</a>
+          <a class="release" href="/changelog" aria-label={t.release}>v0.1</a>
         </div>
-        <nav aria-label="Pages">
+        <nav aria-label={t.pages}>
           {links.map(({ href, label }) => (
             <a class="nav-link" href={href} aria-current={href === path ? "page" : undefined}>{label}</a>
           ))}
-          <a class="nav-cta" href="/download" aria-current={path === "/download" ? "page" : undefined}>Download</a>
+          {hero && <LanguagePicker lang={lang} />}
+          <a class="nav-cta" href="/download" aria-current={path === "/download" ? "page" : undefined}>{t.download}</a>
         </nav>
       </div>
     </header>
@@ -57,32 +67,31 @@ const links = [
     <footer>
       <div class="wrap foot">
         <div class="foot-brand">
-          <a class="home" href="/" aria-label="Icebow">
+          <a class="home" href={home} aria-label="Icebow">
             <span class="badge"><Mark size={20} /></span>
             <span class="word">Icebow</span>
           </a>
           <p class="soft">
-            Free and open source under the Apache License 2.0. Agent and service names belong to their respective
-            owners, who are not affiliated with Icebow.
+            {t.legal}
           </p>
         </div>
         <div class="foot-cols">
-          <nav aria-label="Product">
-            <span class="col-head">Product</span>
-            <a href="/download">Download</a>
-            <a href="/changelog">What's new</a>
-            <a href={RELEASES}>All releases</a>
+          <nav aria-label={t.product}>
+            <span class="col-head">{t.product}</span>
+            <a href="/download">{t.download}</a>
+            <a href="/changelog">{t.news}</a>
+            <a href={RELEASES}>{t.releases}</a>
           </nav>
-          <nav aria-label="Project">
-            <span class="col-head">Project</span>
-            <a href={`${REPOSITORY}/tree/main/docs`}>Documentation</a>
-            <a href={REPOSITORY}>Source on GitHub</a>
-            <a href={ISSUES}>Report a problem</a>
+          <nav aria-label={t.project}>
+            <span class="col-head">{t.project}</span>
+            <a href={`${REPOSITORY}/tree/main/docs`}>{t.documentation}</a>
+            <a href={REPOSITORY}>{t.github}</a>
+            <a href={ISSUES}>{t.report}</a>
           </nav>
-          <nav aria-label="Trust">
-            <span class="col-head">Trust</span>
-            <a href="/privacy">Privacy</a>
-            <a href={`${REPOSITORY}/blob/main/SECURITY.md`}>Security</a>
+          <nav aria-label={t.trust}>
+            <span class="col-head">{t.trust}</span>
+            <a href="/privacy">{t.privacy}</a>
+            <a href={`${REPOSITORY}/blob/main/SECURITY.md`}>{t.security}</a>
             <a href={`${REPOSITORY}/blob/main/LICENSE`}>Apache 2.0</a>
           </nav>
         </div>
@@ -176,6 +185,9 @@ const links = [
 
   @media (max-width: 52rem) {
     .foot { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 46rem) {
+    .bar:has(details) .nav-link { display: none; }
   }
   @media (max-width: 34rem) {
     .release { display: none; }

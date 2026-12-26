@@ -1,0 +1,48 @@
+---
+import { catalogs, languages, type Locale } from "../lib/i18n";
+
+interface Props { lang?: Locale }
+const { lang } = Astro.props;
+const t = catalogs[lang ?? "en"];
+---
+
+<details data-language>
+  <summary aria-label={t.language} title={t.language}>
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <ellipse cx="12" cy="12" rx="4" ry="10" />
+      <path d="M2 12h20" />
+    </svg>
+  </summary>
+  <div>
+    <a href="/" aria-current={!lang ? "page" : undefined}>{t.system}</a>
+    {Object.entries(languages).map(([code, name]) => (
+      <a href={`/${code}`} lang={code} hreflang={code} aria-current={code === lang ? "page" : undefined}>{name}</a>
+    ))}
+  </div>
+</details>
+
+<style>
+  details { position: relative; }
+  summary {
+    display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
+    color: var(--soft); cursor: pointer; border-radius: 50%; list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  div {
+    position: absolute; right: -2rem; top: calc(100% + 0.5rem);
+    min-width: 10rem; width: max-content; max-height: 75dvh; overflow: auto;
+    background: var(--raised); border: 1px solid var(--line); border-radius: 0.875rem;
+    padding: 0.35rem; box-shadow: 0 8px 28px rgb(0 0 0 / 0.12);
+  }
+  a {
+    display: block; padding: 0.55rem 0.75rem; border-radius: 0.5rem;
+    color: var(--ink); font-size: 0.9375rem; text-decoration: none;
+  }
+  summary:hover, a:hover { background: var(--surface); }
+  a[aria-current] { color: var(--accent); background: var(--accent-soft); }
+</style>
+
+<script>
+  import "../scripts/language";
+</script>

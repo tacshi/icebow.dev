@@ -1,4 +1,8 @@
 ---
+import type { Messages } from "../lib/i18n";
+interface Props { t: Messages }
+const { t } = Astro.props;
+
 /** Peer-to-peer encrypted mesh across desktop workstations, a headless server, and a phone. */
 const spots = [130, 385, 655, 910];
 const bows = [
@@ -10,26 +14,26 @@ const bows = [
   { from: 2, to: 3, colour: "#6294f5" },
 ];
 const devices = [
-  { name: "Studio PC", role: "Windows · CUDA GPU", status: "2 working", state: "run", icon: "desktop" },
-  { name: "MacBook", role: "macOS · Xcode & Metal", status: "iOS build", state: "run", icon: "laptop" },
-  { name: "Attic server", role: "Linux · Always on", status: "1 needs you", state: "ask", icon: "server" },
-  { name: "Your phone", role: "iOS & Android", status: "Sealed push", state: "idle", icon: "phone" },
+  { name: "Studio PC", role: "Windows · CUDA GPU", status: t.running, state: "run", icon: "desktop" },
+  { name: "MacBook", role: "macOS · Xcode & Metal", status: t.build, state: "run", icon: "laptop" },
+  { name: t.server, role: t.online, status: t.waiting, state: "ask", icon: "server" },
+  { name: t.phone, role: "iOS & Android", status: t.push, state: "idle", icon: "phone" },
 ] as const;
 ---
 
 <figure class="mesh" data-arcs="there">
   <div class="mesh-head">
-    <span class="mesh-title">Direct device mesh</span>
+    <span class="mesh-title">{t.mesh}</span>
     <span class="mesh-lock">
       <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
         <rect x="3" y="7" width="10" height="7.5" rx="2" />
         <path d="M5.25 7V4.75a2.75 2.75 0 0 1 5.5 0V7" />
       </svg>
-      <span>End-to-end encrypted · LAN, Tailscale or Relay</span>
+      <span>{t.encryption}</span>
     </span>
   </div>
 
-  <svg class="arcs-svg" viewBox="0 0 1040 210" role="img" aria-label="Encrypted peer-to-peer links connecting a Studio PC, MacBook, Attic server, and your phone.">
+  <svg class="arcs-svg" viewBox="0 0 1040 210" role="img" aria-label={t.meshAlt}>
     <g class="tracks" fill="none" stroke-width="1.5" stroke-dasharray="4 5">
       {bows.map(({ from, to }) => {
         const [a = 0, b = 0] = [spots[from], spots[to]];
