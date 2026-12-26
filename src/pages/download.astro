@@ -5,17 +5,22 @@ import { ANDROID_BETA, RELEASES, REPOSITORY, TESTFLIGHT } from "../lib/site";
 
 <Base title="Download Icebow" description="Icebow for Mac and Windows, and the betas for iPhone, iPad and Android.">
   <article class="wrap">
+    <span class="eyebrow">Releases</span>
     <h1>Download Icebow</h1>
     <div class="computers">
-      <section data-for="mac">
-        <h2>Mac</h2>
-        <p class="soft">Apple silicon, macOS 14 or later</p>
+      <section class="os-card" data-for="mac">
+        <div class="os-top">
+          <h2>Mac</h2>
+          <span class="req">Apple silicon · macOS 14+</span>
+        </div>
         <a class="button" href="/get/mac">Download for Mac</a>
         <p class="soft">Open the disk image and drag Icebow to Applications.</p>
       </section>
-      <section data-for="windows">
-        <h2>Windows</h2>
-        <p class="soft">64-bit (x64), Windows 10 version 1809 or later</p>
+      <section class="os-card" data-for="windows">
+        <div class="os-top">
+          <h2>Windows</h2>
+          <span class="req">64-bit (x64) · Windows 10 1809+</span>
+        </div>
         <a class="button" href="/get/windows">Download for Windows</a>
         <p class="soft">
           The installer isn't signed yet, so Windows asks first: choose <strong>More info</strong>, then
@@ -29,7 +34,7 @@ import { ANDROID_BETA, RELEASES, REPOSITORY, TESTFLIGHT } from "../lib/site";
       that. Earlier versions and checksums are with <a href={RELEASES}>the releases on GitHub</a>.
     </p>
 
-    <section id="phones">
+    <section id="phones" class="sub">
       <h2>Phones and tablets</h2>
       <p class="soft intro">
         The phone apps are in beta. They show and drive the sessions on your computers, so set up Icebow on one first,
@@ -55,7 +60,7 @@ import { ANDROID_BETA, RELEASES, REPOSITORY, TESTFLIGHT } from "../lib/site";
       </dl>
     </section>
 
-    <section>
+    <section class="sub">
       <h2>A server, or your own build</h2>
       <p class="soft intro">
         Icebow's host also runs by itself on a machine without a screen. See
@@ -67,20 +72,49 @@ import { ANDROID_BETA, RELEASES, REPOSITORY, TESTFLIGHT } from "../lib/site";
 </Base>
 
 <style>
-  article { padding-block: 3.5rem 7rem; }
-  .computers { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 5rem); margin-top: 3rem; }
-  .computers section { display: grid; gap: 0.9rem; justify-items: start; align-content: start; border-top: 4px solid var(--line); padding-top: 1.5rem; }
-  :global([data-system="mac"]) [data-for="mac"], :global([data-system="windows"]) [data-for="windows"] { border-color: var(--running); }
+  article { padding-block: 3.5rem 3rem; }
+  h1 { margin-top: 0.55rem; }
+  .computers {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1.25rem; margin-top: 2.25rem;
+  }
+  .os-card {
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.35rem, 3vw, 2rem);
+    display: grid; gap: 1.1rem;
+    justify-items: start; align-content: start;
+  }
+  .os-top { display: grid; gap: 0.25rem; }
+  .req { font: 500 0.8125rem/1.3 var(--mono); color: var(--muted); }
+  :global([data-system="mac"]) [data-for="mac"],
+  :global([data-system="windows"]) [data-for="windows"] {
+    border-color: var(--running);
+    box-shadow: 0 0 0 1px var(--running);
+  }
   :global([data-system="windows"]) [data-for="windows"] { order: -1; }
-  h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
-  .after { max-width: 46rem; margin-top: 2.5rem; }
-  section[id], section[id] ~ section { margin-top: 5rem; }
-  .intro { max-width: 46rem; margin-top: 1rem; }
-  dl { margin-top: 1.5rem; max-width: 46rem; }
-  dl div { display: grid; grid-template-columns: 12rem 1fr; gap: 0.25rem 1.5rem; border-top: 1px solid var(--line); padding-block: 1rem; }
+  h2 { font-size: clamp(1.5rem, 2.8vw, 1.95rem); }
+  .after { max-width: 46rem; margin-top: 2rem; }
+  .after a, .intro a, dd a { color: var(--accent); text-decoration-color: var(--accent-border); }
+  .sub { margin-top: 4.5rem; }
+  .intro { max-width: 46rem; margin-top: 0.85rem; }
+  dl {
+    margin-top: 1.5rem; max-width: 46rem;
+    background: var(--raised); border: 1px solid var(--line);
+    border-radius: var(--radius-md); overflow: hidden;
+  }
+  dl div {
+    display: grid; grid-template-columns: 11rem 1fr;
+    gap: 0.25rem 1.5rem; padding: 1rem 1.25rem;
+  }
+  dl div + div { border-top: 1px solid var(--line); }
   dt { font-weight: 600; }
   dd { margin: 0; }
-  @media (max-width: 44rem) { .computers { grid-template-columns: 1fr; } dl div { grid-template-columns: 1fr; } }
+  @media (max-width: 44rem) {
+    .computers { grid-template-columns: 1fr; }
+    dl div { grid-template-columns: 1fr; }
+  }
 </style>
 
 <script>

@@ -6,14 +6,16 @@ import { RELEASES } from "../lib/site";
 
 <Base title="What's new · Icebow" description="What changed in each version of Icebow.">
   <article class="wrap">
+    <span class="eyebrow">Changelog</span>
     <h1>What's new</h1>
     <div class="prose"><Content /></div>
-    <p class="all"><a href={RELEASES}>Every release on GitHub</a></p>
+    <p class="all"><a href={RELEASES}>Every release on GitHub →</a></p>
   </article>
 </Base>
 
 <style>
-  article { padding-block: 3.5rem 7rem; }
-  h1 { margin-bottom: 2rem; }
-  .all { margin-top: 3rem; }
+  article { padding-block: 3.5rem 1rem; }
+  h1 { margin-block: 0.55rem 2rem; }
+  .all { margin-top: 2.5rem; }
+  .all a { color: var(--accent); text-decoration-color: var(--accent-border); }
 </style>

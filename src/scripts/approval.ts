@@ -2,7 +2,9 @@ import { requests } from "../lib/requests";
 
 const root = document.querySelector<HTMLElement>("[data-approval]");
 const part = (name: string) => root?.querySelector<HTMLElement>(`[data-${name}]`) ?? undefined;
-const [status, why, command, answers, next] = ["status", "why", "command", "answers", "next"].map(part);
+const [status, kicker, counter, why, command, answers, next] = [
+  "status", "kicker", "counter", "why", "command", "answers", "next",
+].map(part);
 const always = root?.querySelector<HTMLElement>('[data-answer="always"]');
 
 if (root && status && why && command && answers && next && always) {
@@ -10,9 +12,12 @@ if (root && status && why && command && answers && next && always) {
   const now = () => requests[at % requests.length] ?? requests[0];
 
   const show = () => {
+    const index = at % requests.length;
     const request = now();
     root.dataset.state = "asks";
-    status.textContent = "The agent needs you";
+    status.textContent = "Needs you";
+    if (kicker) kicker.textContent = "Guardian paused before running";
+    if (counter) counter.textContent = `${index + 1} / ${requests.length}`;
     why.textContent = request.why;
     command.textContent = request.command;
     always.hidden = !request.always;
@@ -24,11 +29,14 @@ if (root && status && why && command && answers && next && always) {
     const given = (target as HTMLElement).closest<HTMLElement>("[data-answer]")?.dataset.answer;
     if (!given) return;
     root.dataset.state = "works";
-    status.textContent = given === "deny" ? now().denied : now().allowed;
+    const outcome = given === "deny" ? now().denied : now().allowed;
+    status.textContent = given === "deny" ? "Skipped" : "Working";
+    if (kicker) kicker.textContent = outcome;
     answers.hidden = true;
     next.hidden = false;
     next.querySelector("button")?.focus();
   });
+
   next.addEventListener("click", () => {
     at += 1;
     show();

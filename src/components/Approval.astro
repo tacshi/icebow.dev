@@ -1,43 +1,164 @@
 ---
-/** A request to answer, as the app shows one, with the mark's bow telling what the session is doing. */
+/** Interactive Guardian prompt modelled directly on Icebow's live session approval card. */
 import Mark from "./Mark.astro";
 import { requests } from "../lib/requests";
 const [first] = requests;
 ---
 
-<div class="approval" data-approval data-state="asks">
-  <div class="status">
-    <Mark size={104} />
-    <p role="status" data-status>The agent needs you</p>
+<div class="approval-shell" data-approval data-state="asks">
+  <div class="shell-bar">
+    <div class="session-id">
+      <Mark size={20} />
+      <span class="repo">tidepool</span>
+      <span class="slash">/</span>
+      <code class="wt">w-pxkmjh</code>
+    </div>
+    <span class="pill" role="status" data-status>Needs you</span>
   </div>
+
+  <div class="trace" aria-hidden="true">
+    <div class="step"><span class="check">✓</span><span>Works on branch <code>w-pxkmjh</code> in its own folder</span></div>
+    <div class="step"><span class="check">✓</span><span>Edited <code>src/moon.js</code> <span class="diff-add">+2</span> <span class="diff-del">−2</span></span></div>
+  </div>
+
   <div class="card">
+    <div class="card-top">
+      <span class="card-kicker" data-kicker>Guardian paused before running</span>
+      <span class="counter" data-counter>1 / {requests.length}</span>
+    </div>
     <h3 data-why>{first.why}</h3>
-    <pre tabindex="0" aria-label="The command"><code data-command>{first.command}</code></pre>
+    <pre tabindex="0" aria-label="The command"><span class="prompt" aria-hidden="true">$</span><code data-command>{first.command}</code></pre>
+    <p class="where">On Studio PC · in <code>tidepool</code></p>
     <div class="answers" data-answers>
       <button type="button" data-answer="allow" class="main">Allow</button>
       <button type="button" data-answer="always" hidden={!first.always}>Always allow</button>
       <button type="button" data-answer="deny" class="deny">Deny</button>
     </div>
     <div class="answers" data-next hidden>
-      <button type="button" data-another>Show another</button>
+      <button type="button" data-another class="next-btn">Try another example →</button>
     </div>
   </div>
 </div>
 
 <style>
-  .approval { display: grid; gap: 1.75rem; --bow: var(--needs-you); }
-  .approval[data-state="works"] { --bow: var(--running); }
-  .status { display: flex; align-items: center; gap: 1.5rem; }
-  .status p { font: 640 1.25rem/1.3 var(--display); font-stretch: 108%; }
-  .card { background: var(--asks); border-radius: 22px; padding: 1.5rem; display: grid; gap: 1rem; min-height: 14.5rem; align-content: start; transition: background-color 0.3s; }
-  [data-state="works"] .card { background: var(--raised); }
-  .card pre { background: light-dark(#fff, #16182a); border-radius: 10px; padding: 0.8rem 1rem; overflow-x: auto; font-size: 0.9375rem; }
-  .answers { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .approval-shell {
+    --bow: var(--needs-you);
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: clamp(1rem, 2.5vw, 1.4rem);
+    box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.08);
+    display: grid;
+    gap: 1rem;
+  }
+  .approval-shell[data-state="works"] { --bow: var(--running); }
+
+  .shell-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 0.75rem; padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .session-id {
+    display: flex; align-items: center; gap: 0.45rem;
+    font-size: 0.875rem; min-width: 0;
+  }
+  .repo { font-weight: 600; color: var(--accent); }
+  .slash { color: var(--muted); }
+  .wt { color: var(--soft); font-size: 0.8125rem; }
+
+  .pill {
+    font: 550 0.78125rem/1.2 var(--text);
+    padding: 0.28rem 0.65rem; border-radius: 999px;
+    background: var(--asks); color: var(--asks-ink);
+    border: 1px solid var(--asks-border);
+    white-space: nowrap;
+    transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+  }
+  [data-state="works"] .pill {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
+
+  .trace {
+    display: grid; gap: 0.35rem;
+    font-size: 0.84375rem; color: var(--soft);
+    padding-inline: 0.2rem;
+  }
+  .step { display: flex; align-items: baseline; gap: 0.5rem; }
+  .check { color: var(--running); font-weight: 600; font-size: 0.78rem; }
+  .diff-add { color: light-dark(#1a7f37, #4ac26b); font-family: var(--mono); font-size: 0.78rem; }
+  .diff-del { color: light-dark(#cf222e, #ff8182); font-family: var(--mono); font-size: 0.78rem; }
+
+  .card {
+    background: var(--asks);
+    border: 1px solid var(--asks-border);
+    border-radius: var(--radius-md);
+    padding: clamp(1rem, 2.2vw, 1.3rem);
+    display: grid; gap: 0.8rem;
+    min-height: 14.25rem;
+    align-content: start;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+  }
+  [data-state="works"] .card {
+    background: var(--raised-subtle);
+    border-color: var(--line);
+  }
+  .card-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    font: 500 0.75rem/1.2 var(--mono);
+    color: var(--asks-ink);
+  }
+  [data-state="works"] .card-top { color: var(--accent); }
+  .counter { color: var(--muted); }
+
+  .card pre {
+    display: flex; align-items: center; gap: 0.55rem;
+    background: var(--raised);
+    border: 1px solid color-mix(in srgb, var(--line-strong) 65%, transparent);
+    border-radius: var(--radius-sm);
+    padding: 0.7rem 0.9rem;
+    overflow-x: auto;
+    font-size: 0.875rem;
+  }
+  .prompt { color: var(--muted); user-select: none; font-family: var(--mono); }
+  .where { font-size: 0.8125rem; color: var(--soft); }
+
+  .answers { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.15rem; }
   .answers[hidden], button[hidden] { display: none; }
-  button { min-height: 2.75rem; padding: 0.5rem 1.15rem; border-radius: 12px; border: 1px solid var(--line); background: light-dark(#fff, #16182a); color: var(--ink); font: 560 1rem/1.2 var(--text); cursor: pointer; }
-  button:hover { border-color: var(--soft); }
-  .main { background: var(--ink); color: var(--page); border-color: transparent; }
-  .deny { color: light-dark(#a3241c, #ff9d92); }
+  button {
+    min-height: 2.35rem; padding: 0.42rem 1rem;
+    border-radius: 999px;
+    border: 1px solid var(--line-strong);
+    background: var(--raised);
+    color: var(--ink);
+    font: 540 0.875rem/1.2 var(--text);
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.15s, background-color 0.15s;
+  }
+  button:hover { border-color: var(--soft); transform: translateY(-1px); }
+  button:active { transform: none; }
+  .main {
+    background: var(--primary);
+    color: var(--primary-ink);
+    border-color: transparent;
+  }
+  .main:hover { background: var(--primary-hover); border-color: transparent; }
+  .deny {
+    color: light-dark(#a1281e, #ff998e);
+    border-color: light-dark(#dfb3ad, #5c332e);
+    background: transparent;
+  }
+  .deny:hover {
+    background: light-dark(#fbeae8, #2d1a18);
+    border-color: light-dark(#c67d74, #884840);
+  }
+  .next-btn {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
+  .next-btn:hover { border-color: var(--accent); }
 </style>
 
 <script>

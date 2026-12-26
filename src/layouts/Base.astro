@@ -1,15 +1,15 @@
 ---
 import "../styles/global.css";
 import Mark from "../components/Mark.astro";
-import { ISSUES, REPOSITORY } from "../lib/site";
+import { ISSUES, RELEASES, REPOSITORY } from "../lib/site";
 
 interface Props { title: string; description: string; hero?: boolean }
-const { title, description, hero = false } = Astro.props;
+const { title, description } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/index$/, "/");
 const page = new URL(path, Astro.site).href;
 const links = [
-  { href: "/download", label: "Download" },
   { href: "/changelog", label: "What's new" },
+  { href: `${REPOSITORY}/tree/main/docs`, label: "Docs" },
   { href: REPOSITORY, label: "GitHub" },
 ];
 ---
@@ -24,57 +24,165 @@ const links = [
     <link rel="canonical" href={page} />
     <link rel="icon" href="/favicon.png" sizes="96x96" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#2413a8" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b1033" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f5f0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111313" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={page} />
     <meta property="og:image" content={new URL("/og.png", Astro.site).href} />
-    <meta property="og:image:alt" content="Icebow's agent leaning on its workbench under a pale rainbow" />
+    <meta property="og:image:alt" content="Icebow: one workspace for all your coding agents" />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to the page</a>
-    <header class:list={["top", { sky: hero }]}>
+    <header class="top">
       <div class="wrap bar">
-        <a class="home" href="/" aria-label="Icebow"><Mark size={34} /><span>Icebow</span></a>
+        <div class="brand">
+          <a class="home" href="/" aria-label="Icebow">
+            <span class="badge"><Mark size={22} /></span>
+            <span class="word">Icebow</span>
+          </a>
+          <a class="release" href="/changelog" aria-label="Version 0.1 release notes">v0.1</a>
+        </div>
         <nav aria-label="Pages">
-          {links.map(({ href, label }) => <a href={href} aria-current={href === path ? "page" : undefined}>{label}</a>)}
+          {links.map(({ href, label }) => (
+            <a class="nav-link" href={href} aria-current={href === path ? "page" : undefined}>{label}</a>
+          ))}
+          <a class="nav-cta" href="/download" aria-current={path === "/download" ? "page" : undefined}>Download</a>
         </nav>
       </div>
     </header>
     <main id="main"><slot /></main>
     <footer>
       <div class="wrap foot">
-        <p class="soft">
-          Icebow is open source under the Apache License 2.0. The names of the agents and services it works with
-          belong to their owners, who are not affiliated with Icebow.
-        </p>
-        <nav aria-label="More">
-          <a href="/privacy">Privacy</a>
-          <a href={`${REPOSITORY}/tree/main/docs`}>Documentation</a>
-          <a href={ISSUES}>Report a problem</a>
-          <a href={`${REPOSITORY}/blob/main/SECURITY.md`}>Security</a>
-        </nav>
+        <div class="foot-brand">
+          <a class="home" href="/" aria-label="Icebow">
+            <span class="badge"><Mark size={20} /></span>
+            <span class="word">Icebow</span>
+          </a>
+          <p class="soft">
+            Free and open source under the Apache License 2.0. Agent and service names belong to their respective
+            owners, who are not affiliated with Icebow.
+          </p>
+        </div>
+        <div class="foot-cols">
+          <nav aria-label="Product">
+            <span class="col-head">Product</span>
+            <a href="/download">Download</a>
+            <a href="/changelog">What's new</a>
+            <a href={RELEASES}>All releases</a>
+          </nav>
+          <nav aria-label="Project">
+            <span class="col-head">Project</span>
+            <a href={`${REPOSITORY}/tree/main/docs`}>Documentation</a>
+            <a href={REPOSITORY}>Source on GitHub</a>
+            <a href={ISSUES}>Report a problem</a>
+          </nav>
+          <nav aria-label="Trust">
+            <span class="col-head">Trust</span>
+            <a href="/privacy">Privacy</a>
+            <a href={`${REPOSITORY}/blob/main/SECURITY.md`}>Security</a>
+            <a href={`${REPOSITORY}/blob/main/LICENSE`}>Apache 2.0</a>
+          </nav>
+        </div>
       </div>
     </footer>
   </body>
 </html>
 
 <style>
-  .top { position: relative; z-index: 2; }
-  .top.sky { background: transparent; position: absolute; inset: 0 0 auto; --bow: #6fd4ff; }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.1rem; }
-  .home { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; color: var(--ink); text-decoration: none; font: 680 1.2rem/1 var(--display); font-stretch: 112%; letter-spacing: -0.01em; }
-  .bar nav { display: flex; gap: clamp(0.9rem, 2.6vw, 1.9rem); }
-  .bar nav a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--ink); text-decoration: none; font-weight: 500; font-size: 1rem; white-space: nowrap; }
-  .bar nav a:hover, .bar nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
-  footer { border-top: 1px solid var(--line); padding-block: 2.5rem 3rem; font-size: 0.9375rem; }
-  .foot { display: grid; gap: 1.25rem 3rem; grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
-  .foot p { max-width: 34rem; }
-  .foot nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; }
-  .foot nav a { color: var(--ink); text-decoration-color: var(--line); display: inline-flex; align-items: center; min-height: 2.25rem; }
-  @media (max-width: 52rem) { .foot { grid-template-columns: 1fr; } }
-  @media (max-width: 26rem) { .home span { display: none; } }
+  .top {
+    position: sticky; top: 0; z-index: 40;
+    background: color-mix(in srgb, var(--page) 84%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+  }
+  .bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; min-height: 3.85rem;
+  }
+  .brand { display: flex; align-items: center; gap: 0.6rem; }
+  .home {
+    display: inline-flex; align-items: center; gap: 0.55rem;
+    color: var(--ink); text-decoration: none;
+    font: 640 1.09375rem/1 var(--display); letter-spacing: -0.025em;
+  }
+  .home:hover { color: var(--ink); }
+  .badge {
+    display: inline-grid; place-items: center;
+    width: 2rem; height: 2rem; border-radius: 8px;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+    --bow: var(--running);
+  }
+  .release {
+    font: 500 0.75rem/1 var(--mono);
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 0.25rem 0.5rem;
+    border-radius: 999px;
+    text-decoration: none;
+  }
+  .release:hover { color: var(--ink); border-color: var(--line-strong); }
+
+  .bar nav { display: flex; align-items: center; gap: clamp(0.65rem, 2vw, 1.5rem); }
+  .nav-link {
+    display: inline-flex; align-items: center; min-height: 2.25rem;
+    color: var(--soft); text-decoration: none;
+    font-weight: 500; font-size: 0.9375rem; white-space: nowrap;
+  }
+  .nav-link:hover, .nav-link[aria-current] { color: var(--ink); }
+  .nav-cta {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 2.15rem; padding: 0.35rem 0.9rem; border-radius: 999px;
+    background: var(--primary); color: var(--primary-ink);
+    font-weight: 540; font-size: 0.875rem; text-decoration: none; white-space: nowrap;
+    transition: background-color 0.15s, transform 0.15s;
+  }
+  .nav-cta:hover { background: var(--primary-hover); color: var(--primary-ink); transform: translateY(-1px); }
+
+  footer {
+    border-top: 1px solid var(--line);
+    padding-block: 3.5rem 4rem;
+    margin-top: clamp(4.5rem, 9vw, 7rem);
+    font-size: 0.90625rem;
+  }
+  .foot {
+    display: grid; gap: 2.5rem 4rem;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.8fr);
+    align-items: start;
+  }
+  .foot-brand { display: grid; gap: 0.9rem; max-width: 24rem; }
+  .foot-brand p { line-height: 1.55; }
+  .foot-cols {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem 2rem;
+  }
+  .foot-cols nav { display: grid; gap: 0.45rem; align-content: start; }
+  .col-head {
+    font: 550 0.75rem/1.2 var(--mono);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--muted); margin-bottom: 0.3rem;
+  }
+  .foot-cols a {
+    color: var(--soft); text-decoration: none;
+    padding-block: 0.15rem; width: fit-content;
+  }
+  .foot-cols a:hover { color: var(--ink); }
+
+  @media (max-width: 52rem) {
+    .foot { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 34rem) {
+    .release { display: none; }
+    .nav-link[href*="docs"] { display: none; }
+    .foot-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 24rem) {
+    .home .word { display: none; }
+  }
 </style>

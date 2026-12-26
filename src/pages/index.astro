@@ -1,6 +1,8 @@
 ---
+import approvalDark from "../assets/shots/dark-approval.webp";
 import changesDark from "../assets/shots/dark-changes.webp";
 import glanceDark from "../assets/shots/dark-glance.webp";
+import approvalLight from "../assets/shots/light-approval.webp";
 import changesLight from "../assets/shots/light-changes.webp";
 import glanceLight from "../assets/shots/light-glance.webp";
 import Approval from "../components/Approval.astro";
@@ -11,172 +13,1026 @@ import Shot from "../components/Shot.astro";
 import Base from "../layouts/Base.astro";
 import { REPOSITORY } from "../lib/site";
 
-const agents = ["Claude Code", "Codex", "Antigravity", "OpenCode", "Grok Build", "GitHub Copilot", "Pi", "Factory Droid", "Amp", "Trae", "OMP"];
-const beside = [
-  ["Changes", "Every line an agent touched, file by file. Comment on one and it goes back to the agent."],
-  ["Terminals", "Real ones, in the session's own folder, that stay open when you close the window."],
-  ["Preview", "Your dev server beside the conversation. The agent can look at the page and try it too."],
-  ["Canvases", "Pages an agent draws for you: a plan, a chart, a prototype to click through."],
-  ["Pull requests", "Read, review and merge on GitHub, GitLab, Codeberg, Gitea, Forgejo and Bitbucket."],
-  ["Plugins", "Linear, Notion, Slack, Discord, Figma, Jira and Azure DevOps, or one you write."],
+const agents = [
+  "Claude Code",
+  "Codex",
+  "Antigravity",
+  "OpenCode",
+  "Grok Build",
+  "GitHub Copilot",
+  "Factory Droid",
+  "Amp",
+  "Pi",
+  "Trae",
+  "OMP",
 ];
+
+const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket", "Azure DevOps"];
+const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Confluence", "Cloudflare"];
 ---
 
 <Base
   hero
   title="Icebow: one workspace for all your coding agents"
-  description="Run Claude Code, Codex, Antigravity and other coding agents side by side, on every computer you own, and answer them from your phone. Free and open source for Mac and Windows."
+  description="Run Claude Code, Codex, Antigravity and other coding agents side by side, ask a second agent for a review, share hardware across your computers, and answer from your phone. Free and open source."
 >
   <section class="hero">
-    <div class="sky backdrop"></div>
+    <div class="hero-glow" aria-hidden="true"></div>
     <div class="wrap">
-      <div class="stage sky-ink">
-        <div class="words">
-          <h1>One workspace for all your coding agents</h1>
-          <p class="lead">
-            Run Claude Code, Codex and the rest side by side, on every computer you own. Look in, answer them or start
-            something new from any of them, or from your phone.
-          </p>
-          <Downloads />
-          <p class="terms">Free and open source.</p>
-        </div>
-        <div class="agent"><Mascot id="hero" class="figure" /></div>
+      <div class="hero-copy">
+        <a class="announce" href="/changelog">
+          <span class="pulse" aria-hidden="true"></span>
+          <span class="ver">Icebow 0.1</span>
+          <span class="sep" aria-hidden="true">·</span>
+          <span class="soft">Mac &amp; Windows, plus phone betas</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </a>
+        <h1>One workspace for all your coding agents</h1>
+        <p class="lead">
+          Run Claude Code, Codex, Antigravity and the rest side by side, on every computer you own. Look in, review
+          their changes, or answer them from any machine—or from your phone.
+        </p>
+        <Downloads align="center" />
+        <p class="terms">
+          <span>Free &amp; open source</span>
+          <span aria-hidden="true">·</span>
+          <span>Local-first, no account</span>
+          <span aria-hidden="true">·</span>
+          <a href="/download#phones">iOS &amp; Android betas</a>
+        </p>
       </div>
-      <div class="window">
-        <Shot
-          light={changesLight} dark={changesDark} eager sizes="(min-width: 80rem) 76rem, 94vw"
-          alt="Icebow with a finished session open: sessions from two computers on the left, the agent's answer in the middle, and the lines it changed on the right."
-        />
+
+      <div class="showcase" data-showcase data-active="changes">
+        <div class="stage-top">
+          <div class="tabs" role="tablist" aria-label="Workspace views">
+            <button
+              type="button"
+              role="tab"
+              id="tab-changes"
+              aria-controls="panel-changes"
+              aria-selected="true"
+              data-tab="changes"
+            >
+              <span class="dot dot-run" aria-hidden="true"></span>
+              <span>Session &amp; inline diff</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-approval"
+              aria-controls="panel-approval"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="approval"
+            >
+              <span class="dot dot-ask" aria-hidden="true"></span>
+              <span>Guardian approval</span>
+            </button>
+          </div>
+          <div class="agent"><Mascot id="hero" class="figure" /></div>
+        </div>
+
+        <div class="window-bezel">
+          <div class="window-stack">
+            <div
+              id="panel-changes"
+              role="tabpanel"
+              aria-labelledby="tab-changes"
+              data-panel="changes"
+              data-visible="true"
+              class="window"
+            >
+              <Shot
+                light={changesLight}
+                dark={changesDark}
+                priority="high"
+                sizes="(min-width: 78rem) 72rem, 94vw"
+                alt="Icebow with a finished session open: sessions from two computers on the left, the agent's summary in the middle, and the file diff on the right."
+              />
+            </div>
+            <div
+              id="panel-approval"
+              role="tabpanel"
+              aria-labelledby="tab-approval"
+              data-panel="approval"
+              data-visible="false"
+              aria-hidden="true"
+              inert
+              class="window"
+            >
+              <Shot
+                light={approvalLight}
+                dark={approvalDark}
+                priority="low"
+                sizes="(min-width: 78rem) 72rem, 94vw"
+                alt="Icebow pausing a session on a dedicated branch to ask permission before installing a test dependency."
+              />
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
   <section class="wrap agents">
-    <h2>Bring the agents you already use</h2>
-    <ul>{agents.map((agent) => <li>{agent}</li>)}</ul>
-    <p class="soft">
-      They run on your own computer, with your own sign-ins and plans, and any agent that speaks the
-      <a href="https://agentclientprotocol.com">Agent Client Protocol</a> fits in beside them. When one runs out, a
-      session carries on with another.
-    </p>
+    <div class="agents-box">
+      <div class="agents-head">
+        <div>
+          <span class="eyebrow">Agents &amp; Protocol</span>
+          <h2>Bring the agents you already use</h2>
+        </div>
+        <p class="soft">
+          They run on your own computer with your existing sign-ins and plans, and any agent that speaks the
+          <a href="https://agentclientprotocol.com">Agent Client Protocol</a> fits in beside them. Switch providers
+          mid-session whenever a task calls for a different model.
+        </p>
+      </div>
+
+      <ul class="agent-grid" aria-label="Supported coding agents">
+        {agents.map((name) => (
+          <li class="agent-chip">
+            <span class="chip-dot" aria-hidden="true"></span>
+            <span>{name}</span>
+          </li>
+        ))}
+        <li class="agent-chip acp">
+          <a href="https://agentclientprotocol.com">+ Any ACP agent ↗</a>
+        </li>
+      </ul>
+
+      <div class="handoff" aria-label="Mid-session agent switch example">
+        <span class="handoff-label">Same thread &amp; branch</span>
+        <div class="handoff-flow">
+          <span class="step-pill muted-pill">Claude Code · plans &amp; scaffolds</span>
+          <span class="flow-arrow" aria-hidden="true">→</span>
+          <span class="step-pill active-pill">Codex · continues right where it left off</span>
+        </div>
+      </div>
+    </div>
   </section>
 
   <section class="wrap glance">
-    <h2>See what all of them are doing</h2>
-    <p class="soft">
-      Glance shows each running session as a card: what it is on now, how far through its plan it is, and whether it
-      waits for you. Each can work in its own copy of your project, so several share one repository without a clash.
-    </p>
-    <div class="strip" role="region" aria-label="Glance" tabindex="0">
-      <Shot
-        light={glanceLight} dark={glanceDark} sizes="(min-width: 80rem) 76rem, 64rem"
-        alt="Four sessions as cards. Two ask for an answer: to add a library and to renew a certificate. Two are working, one through a benchmark and one through a translation."
-      />
+    <div class="section-split">
+      <div>
+        <span class="eyebrow">Glance &amp; Worktrees</span>
+        <h2>See what all of them are doing</h2>
+      </div>
+      <p class="soft">
+        Glance turns every active session into a live card: what it is running right now, how far through its plan it
+        is, and whether it is waiting on you.
+      </p>
+    </div>
+
+    <div class="glance-board">
+      <div class="strip" role="region" aria-label="Glance session cards" tabindex="0">
+        <Shot
+          light={glanceLight}
+          dark={glanceDark}
+          sizes="(min-width: 78rem) 72rem, 60rem"
+          alt="Four sessions as cards: two waiting for an answer in warm amber, and two actively running steps with progress bars."
+        />
+      </div>
+      <div class="glance-pillars">
+        <div>
+          <h3>Isolated Git worktrees</h3>
+          <p class="soft">Each session can work in its own copy of a repository, so parallel agents never step on each other's files.</p>
+        </div>
+        <div>
+          <h3>Blocked work rises first</h3>
+          <p class="soft">Sessions waiting on an answer or approval stand out immediately across every project and machine.</p>
+        </div>
+        <div>
+          <h3>Step-by-step visibility</h3>
+          <p class="soft">Watch checklist progress, active shell commands, and elapsed time without opening every thread.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap teamwork">
+    <div class="section-split">
+      <div>
+        <span class="eyebrow">Multi-Agent Teamwork</span>
+        <h2>Ask for a second opinion, or run a team</h2>
+      </div>
+      <p class="soft">
+        Agents don't have to work in silos. Pull a second model into a sidecar to critique a diff or try a fix, or let
+        parallel sessions coordinate across branches and computers on a shared Team Board.
+      </p>
+    </div>
+
+    <div class="team-grid">
+      <article class="team-card">
+        <div class="team-demo" aria-hidden="true">
+          <div class="demo-head">
+            <span class="mention-tag">@codex</span>
+            <span class="demo-meta">Right Stage · Sidecar</span>
+          </div>
+          <p class="demo-ask">“Check <code>src/cache.js</code> for offline race conditions before we merge.”</p>
+          <div class="demo-reply">
+            <span class="reply-bar"></span>
+            <p>If two tabs refresh at once, the slower response can overwrite the newer timestamp in <code>localStorage</code>.</p>
+          </div>
+        </div>
+        <h3>Second opinions in place</h3>
+        <p class="soft">
+          <code>@mention</code> another agent or model—even one installed on a different computer—to review changes, run
+          checks, or try an approach right beside the main conversation.
+        </p>
+      </article>
+
+      <article class="team-card">
+        <div class="team-demo" aria-hidden="true">
+          <div class="demo-head">
+            <span class="board-title">Team Board · 3 sessions</span>
+            <span class="live-tag">Auto-wake</span>
+          </div>
+          <div class="roster">
+            <div class="member"><code>w-4k9m2x</code><span>Claude · API schema</span><b class="done-tag">Done</b></div>
+            <div class="member"><code>w-8tgh8e</code><span>Codex · Client sync</span><b class="run-tag">Working</b></div>
+          </div>
+          <p class="board-post">
+            <span class="mention-inline">@w-8tgh8e</span> Schema &amp; types landed on <code>feat/offline</code>—ready for client wiring.
+          </p>
+        </div>
+        <h3>Shared Team Boards</h3>
+        <p class="soft">
+          Split larger projects into parallel sessions across worktrees or machines. Teammates post updates to a shared
+          board and <code>@mention</code> each other to wake up automatically when dependencies land.
+        </p>
+      </article>
     </div>
   </section>
 
   <section class="wrap asks">
-    <div>
+    <div class="asks-copy">
+      <span class="eyebrow">Guardian</span>
       <h2>It asks before it matters</h2>
       <p class="soft">
-        Guardian lets an agent get on with safe, local work and brings you the rest. Answer on the spot, or from the
-        notice on your phone.
+        Guardian lets an agent get on with safe, local work inside your project and brings you the rest. Answer on the
+        spot, or tap from the notice on your phone.
       </p>
-      <dl>
-        <div><dt>Goes ahead</dt><dd>Reading, edits in the project, builds and tests</dd></div>
-        <div><dt>Always asks</dt><dd>Merges, force-pushes and deletions</dd></div>
+      <dl class="rules">
+        <div class="rule">
+          <dt>
+            <span class="rule-icon go" aria-hidden="true">✓</span>
+            <span>Goes ahead</span>
+          </dt>
+          <dd class="soft">Reading files, edits inside the project, local commits, builds and test runs</dd>
+        </div>
+        <div class="rule">
+          <dt>
+            <span class="rule-icon ask" aria-hidden="true">!</span>
+            <span>Always asks</span>
+          </dt>
+          <dd class="soft">Merges, force-pushes and deletions</dd>
+        </div>
       </dl>
     </div>
     <Approval />
   </section>
 
   <section class="wrap devices">
-    <h2>All your computers, as one</h2>
+    <div class="devices-head">
+      <span class="eyebrow">Paired Devices</span>
+      <h2>All your computers, as one</h2>
+      <p class="soft">
+        Borrow another machine's GPU or Xcode toolchain from your desk, or shut your laptop and approve a merge from
+        the train.
+      </p>
+    </div>
     <Devices />
     <div class="columns">
-      <p><strong>Pair with a code.</strong> <span class="soft">Devices find each other at home, over Tailscale, or through a relay when you are away.</span></p>
-      <p><strong>Close the window.</strong> <span class="soft">Agents run in the background on the computer you chose, so a session goes on without it.</span></p>
-      <p><strong>Nobody in between.</strong> <span class="soft">What your devices say to each other is encrypted from end to end. A relay can't read it.</span></p>
+      <div class="col-card">
+        <h3>Pair with a code</h3>
+        <p class="soft">Devices find each other on your local network, over built-in Tailscale, or through a relay when you are away.</p>
+      </div>
+      <div class="col-card">
+        <h3>Borrow any machine's hardware</h3>
+        <p class="soft">Run a CUDA job on a desktop from your laptop—or build an iOS app on a Mac from Windows and pull the artifact back.</p>
+      </div>
+      <div class="col-card">
+        <h3>Close the window</h3>
+        <p class="soft">Agents run in a background host on the computer you chose, so work continues even after you quit the app.</p>
+      </div>
+      <div class="col-card">
+        <h3>Nobody in between</h3>
+        <p class="soft">Traffic between devices—and even push alerts sent to your phone—is encrypted end to end. Relays can't read a line.</p>
+      </div>
     </div>
   </section>
 
   <section class="wrap beside">
-    <h2>Everything else is beside the conversation</h2>
-    <dl>{beside.map(([name, what]) => <div><dt>{name}</dt><dd class="soft">{what}</dd></div>)}</dl>
+    <div class="section-split">
+      <div>
+        <span class="eyebrow">Right Stage &amp; Ecosystem</span>
+        <h2>Everything else sits beside the conversation</h2>
+      </div>
+      <p class="soft">
+        Code diffs, real terminals, live previews, pull requests, and issue trackers live right next to the thread—so
+        you and the agent look at the same thing.
+      </p>
+    </div>
+
+    <div class="bento">
+      <article class="bento-card">
+        <div class="mini mini-diff" aria-hidden="true">
+          <div class="mini-bar"><span>src/cache.js</span><span class="stat"><b class="plus">+13</b> <b class="minus">−4</b></span></div>
+          <div class="line del">− return kept.get(key);</div>
+          <div class="line add">+ return kept ?? refresh();</div>
+          <div class="comment-chip">💬 Line comment goes straight to agent</div>
+        </div>
+        <h3>Changes</h3>
+        <p class="soft">Every line an agent touched, file by file. Comment on any line and it goes right back to the session.</p>
+      </article>
+
+      <article class="bento-card">
+        <div class="mini mini-term" aria-hidden="true">
+          <div class="mini-bar"><span>zsh · w-f2chqy</span><span class="live-tag">Persistent</span></div>
+          <code><span class="dim">$</span> npm test</code>
+          <code class="pass">✓ 42 passed (1.3s)</code>
+        </div>
+        <h3>Terminals</h3>
+        <p class="soft">Real shells rooted in the session's own worktree folder that stay alive even when you close the window.</p>
+      </article>
+
+      <article class="bento-card">
+        <div class="mini mini-preview" aria-hidden="true">
+          <div class="url-pill"><span class="dot dot-run"></span><span>localhost:4321</span><span class="inspect">Tunnel &amp; OTA</span></div>
+          <div class="preview-mock">
+            <div class="mock-h"></div>
+            <div class="mock-row"><span></span><span></span></div>
+          </div>
+        </div>
+        <h3>Preview, tunnels &amp; phone OTA</h3>
+        <p class="soft">Inspect your local dev server beside chat, open a private tunnel, or beam a test <code>.ipa</code> or <code>.apk</code> straight to your phone.</p>
+      </article>
+
+      <article class="bento-card">
+        <div class="mini mini-canvas" aria-hidden="true">
+          <div class="mini-bar"><span>Interactive HTML</span><span class="live-tag">1-click publish</span></div>
+          <div class="canvas-nodes">
+            <span>Plan</span>
+            <i class="join"></i>
+            <span>Chart</span>
+            <i class="join"></i>
+            <span class="hi">Prototype</span>
+          </div>
+        </div>
+        <h3>Canvases</h3>
+        <p class="soft">Interactive diagrams, charts, and prototypes an agent draws for you—publishable to your own Cloudflare account in one click.</p>
+      </article>
+
+      <article class="bento-card">
+        <div class="mini mini-pr" aria-hidden="true">
+          <div class="mini-bar"><span>PR #48 · PR Watch</span><span class="watch-tag">Auto-wakes on CI</span></div>
+          <div class="mini-tags">
+            {forges.map((forge) => <span>{forge}</span>)}
+          </div>
+        </div>
+        <h3>Pull requests &amp; PR Watch</h3>
+        <p class="soft">Review and merge across seven code hosts—with PR Watch waking the session automatically when CI fails or a conflict appears.</p>
+      </article>
+
+      <article class="bento-card">
+        <div class="mini mini-tags" aria-hidden="true">
+          {connectors.map((item) => <span>{item}</span>)}
+          <span class="yours-tag">+ Agent-built</span>
+        </div>
+        <h3>Plugins</h3>
+        <p class="soft">Connect Linear, Notion, Slack, Discord, Figma, Jira &amp; Confluence, and Cloudflare—or write a plugin, or have an agent build one in chat.</p>
+      </article>
+    </div>
   </section>
 
-  <section class="sky yours">
-    <div class="wrap">
+  <section class="wrap yours">
+    <div class="yours-card">
+      <div class="yours-prism" aria-hidden="true"></div>
+      <div class="yours-trust">
+        <span>No Icebow account</span>
+        <span>Zero telemetry</span>
+        <span>Sealed E2EE phone notices</span>
+        <span>Apache 2.0 Open Source</span>
+      </div>
       <h2>Your code stays on your computers</h2>
-      <p class="soft">
-        There is no Icebow account and nothing about you is collected. Sessions, files and keys are kept on your own
-        machines, and the whole of Icebow is open for you to read.
+      <p class="yours-lead">
+        There is no Icebow account and nothing about you is collected. Sessions, files and keys stay on your own
+        machines, push alerts are encrypted before they leave your computer, and every line of Icebow is open to read.
       </p>
-      <p class="more"><a href="/privacy">What leaves your computer, and when</a> <a href={REPOSITORY}>Read the source</a></p>
-      <Downloads />
+      <div class="yours-actions">
+        <Downloads />
+        <p class="more">
+          <a href="/privacy">What leaves your computer, and when →</a>
+          <a href={REPOSITORY}>Read the source on GitHub →</a>
+        </p>
+        <p class="langs">
+          In English, 简体中文, 繁體中文, 日本語, 한국어, Français and Español.
+        </p>
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .hero { position: relative; padding-top: 5.5rem; }
-  .backdrop { position: absolute; inset: 0 0 clamp(5rem, 16vw, 15rem); }
+  /* Hero */
+  .hero {
+    position: relative;
+    padding-top: clamp(2.5rem, 6vw, 4.75rem);
+    overflow-x: clip;
+  }
+  .hero-glow {
+    position: absolute;
+    inset: -4rem 0 auto;
+    height: 44rem;
+    pointer-events: none;
+    background:
+      radial-gradient(48% 50% at 50% 38%, light-dark(rgb(42 157 143 / 0.11), rgb(79 197 177 / 0.11)), transparent 72%),
+      radial-gradient(36% 40% at 74% 30%, light-dark(rgb(59 172 255 / 0.09), rgb(59 172 255 / 0.08)), transparent 70%),
+      radial-gradient(32% 35% at 26% 34%, light-dark(rgb(255 185 140 / 0.12), rgb(255 160 122 / 0.06)), transparent 70%);
+  }
   .hero .wrap { position: relative; }
-  .sky-ink { --ink: #fff; --soft: #dbe5ff; --line: #ffffff59; --accent: #fff; --accent-ink: #2413a8; color: #fff; }
-  .stage { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 2rem; align-items: end; }
-  .words { padding-block: clamp(1.5rem, 4vw, 3.5rem) clamp(2.5rem, 5vw, 4.5rem); }
-  .lead { margin-block: 1.4rem 2rem; max-width: 34rem; font-size: clamp(1.125rem, 1.6vw, 1.3rem); color: var(--soft); }
-  .terms { margin-top: 1rem; color: var(--soft); }
-  .agent { margin-right: clamp(0rem, 3vw, 2.5rem); position: relative; z-index: 1; }
+
+  .hero-copy {
+    text-align: center;
+    max-width: 48rem;
+    margin-inline: auto;
+    display: grid;
+    justify-items: center;
+  }
+  .announce {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.32rem 0.8rem 0.32rem 0.65rem;
+    border-radius: 999px;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
+    font-size: 0.84375rem;
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+  }
+  .announce:hover { border-color: var(--line-strong); color: var(--ink); }
+  .pulse {
+    width: 0.45rem; height: 0.45rem; border-radius: 999px;
+    background: var(--running);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--running) 22%, transparent);
+  }
+  .ver { font-weight: 600; color: var(--ink); }
+  .sep, .arrow { color: var(--muted); }
+
+  .lead {
+    margin-block: 1.25rem 1.85rem;
+    max-width: 39rem;
+    font-size: clamp(1.0625rem, 1.45vw, 1.21875rem);
+    line-height: 1.58;
+    color: var(--soft);
+  }
+  .terms {
+    margin-top: 1rem;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem 0.65rem;
+    font-size: 0.84375rem;
+    color: var(--muted);
+  }
+  .terms a { color: var(--soft); }
+  .terms a:hover { color: var(--accent); }
+
+  /* Hero Showcase & Mascot */
+  .showcase { margin-top: clamp(2rem, 4.5vw, 3.25rem); }
+  .stage-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-inline: clamp(0.25rem, 1.5vw, 1.25rem);
+  }
+  .tabs {
+    display: inline-flex; flex-wrap: wrap; gap: 0.35rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 0.25rem;
+    border-radius: 999px;
+    margin-bottom: 0.85rem;
+  }
+  .tabs button {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.38rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--soft);
+    font: 530 0.84375rem/1.2 var(--text);
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+  }
+  .tabs button:hover { color: var(--ink); }
+  .tabs button[aria-selected="true"] {
+    background: var(--raised);
+    color: var(--ink);
+    border-color: var(--line);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .dot { width: 0.45rem; height: 0.45rem; border-radius: 999px; flex: none; }
+  .dot-run { background: var(--running); }
+  .dot-ask { background: var(--needs-you); }
+
+  .agent {
+    width: clamp(4.75rem, 9.5vw, 7.5rem);
+    margin-right: clamp(0.5rem, 2.5vw, 2rem);
+    position: relative;
+    z-index: 2;
+    flex: none;
+  }
   .agent :global(.mascot) { width: 100%; height: auto; }
-  /* The hands start above the window's edge and reach over it; the margins keep that edge where the picture ends. */
-  .agent :global(.mascot-hands) { width: 100%; height: auto; margin-block: -5.39% -11.77%; animation: grip 0.45s 0.75s ease-out both; }
-  .agent :global(.bow) { animation: rise 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
-  .agent :global(.body) { animation: rise 0.9s 0.12s cubic-bezier(0.2, 1.1, 0.3, 1) both; }
+  .agent :global(.mascot-hands) {
+    width: 100%; height: auto;
+    margin-block: -5.39% -11.77%;
+    animation: grip 0.45s 0.65s ease-out both;
+  }
+  .agent :global(.bow) { animation: rise 0.8s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+  .agent :global(.body) { animation: rise 0.8s 0.1s cubic-bezier(0.2, 1.08, 0.3, 1) both; }
   .agent :global(.eyes) { transform: translate(-12px, 0); transition: transform 0.18s ease-out; }
   @keyframes rise { from { transform: translateY(100%); } }
   @keyframes grip { from { transform: translateY(45%); opacity: 0; } }
-  .window { position: relative; border-radius: clamp(6px, 0.95vw, 13px); box-shadow: 0 1.5rem 4rem -1rem #0b124a80, 0 0 0 1px #0b124a1f; background: var(--raised); }
 
-  section:not(.hero) { margin-top: clamp(5.5rem, 12vw, 10rem); }
-  .agents ul { list-style: none; padding: 0; margin-block: 1.75rem 1.5rem; display: flex; flex-wrap: wrap; gap: 0.35rem 1.6rem; font: 560 clamp(1.25rem, 2.7vw, 2.1rem)/1.35 var(--display); font-stretch: 108%; letter-spacing: -0.015em; color: var(--accent); }
-  .agents p { max-width: 44rem; }
-
-  .glance p { margin-top: 1.25rem; max-width: 46rem; }
-  .strip { margin-top: 2.25rem; overflow-x: auto; border-radius: 20px; background: light-dark(#fbfaf9, #161616); border: 1px solid var(--line); padding: 0.75rem; }
-  .strip :global(img) { width: 100%; min-width: 62rem; }
-
-  .asks { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
-  .asks > div > p { margin-top: 1.25rem; }
-  dt { font: 640 1.125rem/1.35 var(--display); font-stretch: 108%; }
-  .asks dl { margin-top: 2rem; display: grid; gap: 1rem; }
-  .asks dl div { border-top: 1px solid var(--line); padding-top: 1rem; }
-  dd { margin: 0.2rem 0 0; }
-
-  .devices { text-align: center; }
-  .devices :global(figure) { max-width: 60rem; margin: 2rem auto 0; }
-  .columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; margin-top: 3rem; text-align: left; }
-
-  .beside { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); gap: clamp(2rem, 5vw, 4.5rem); }
-  .beside dl { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 3rem; }
-
-  .yours { padding-block: clamp(4rem, 9vw, 7.5rem); }
-  .yours p { max-width: 38rem; margin-top: 1.25rem; font-size: 1.1875rem; }
-  .yours .more { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; font-size: 1.0625rem; margin-bottom: 2.25rem; }
-  .yours + :global(*) { margin-top: 0; }
-
-  @media (max-width: 56rem) {
-    .stage { grid-template-columns: 1fr; gap: 0; }
-    .words { padding-bottom: 2rem; }
-    .agent { width: min(68%, 20rem); margin-inline: auto; }
-    .asks, .beside { grid-template-columns: 1fr; }
-    .columns { grid-template-columns: 1fr; gap: 1.25rem; }
+  .window-bezel {
+    position: relative;
+    z-index: 1;
+    padding: clamp(0.35rem, 0.8vw, 0.65rem);
+    border-radius: clamp(12px, 1.5vw, 20px);
+    background: color-mix(in srgb, var(--raised) 72%, var(--surface));
+    border: 1px solid var(--line-strong);
+    box-shadow:
+      0 24px 60px -20px rgb(0 0 0 / 0.18),
+      0 2px 6px rgb(0 0 0 / 0.05);
   }
-  @media (max-width: 36rem) {
-    .beside dl { grid-template-columns: 1fr; gap: 1.5rem; }
+  .window-stack {
+    display: grid;
+    border-radius: clamp(8px, 1vw, 13px);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: light-dark(#f4f3ee, #181a19);
+  }
+  .window {
+    grid-area: 1 / 1;
+    background: light-dark(#f4f3ee, #181a19);
+  }
+  .window[data-visible="true"] {
+    opacity: 1;
+    z-index: 2;
+    pointer-events: auto;
+  }
+  .window[data-visible="false"] {
+    opacity: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Shared Section Rhythm */
+  section:not(.hero) { margin-top: clamp(4.75rem, 10vw, 8.25rem); }
+  .section-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1.25rem clamp(2rem, 5vw, 4.5rem);
+    align-items: end;
+    margin-bottom: 2.25rem;
+  }
+  .section-split h2, .agents-head h2, .asks-copy h2, .devices-head h2 { margin-top: 0.55rem; }
+
+  /* Agents & Protocol */
+  .agents-box {
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.35rem, 3.5vw, 2.5rem);
+    display: grid;
+    gap: 1.75rem;
+  }
+  .agents-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 1.25rem clamp(2rem, 5vw, 4rem);
+    align-items: end;
+  }
+  .agents-head a { color: var(--accent); text-decoration-color: var(--accent-border); }
+
+  .agent-grid {
+    list-style: none; padding: 0;
+    display: flex; flex-wrap: wrap; gap: 0.55rem;
+  }
+  .agent-chip {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 999px;
+    background: var(--raised-subtle);
+    border: 1px solid var(--line);
+    font: 530 0.9375rem/1.2 var(--text);
+    color: var(--ink);
+  }
+  .chip-dot {
+    width: 0.4rem; height: 0.4rem; border-radius: 999px;
+    background: var(--running); opacity: 0.8;
+  }
+  .agent-chip.acp {
+    background: var(--accent-soft);
+    border-color: var(--accent-border);
+  }
+  .agent-chip.acp a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 550;
+  }
+
+  .handoff {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 0.75rem 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.84375rem;
+  }
+  .handoff-label {
+    font: 550 0.75rem/1.2 var(--mono);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .handoff-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+  .step-pill {
+    font: 500 0.8125rem/1.25 var(--mono);
+    padding: 0.3rem 0.65rem;
+    border-radius: 8px;
+  }
+  .muted-pill { background: var(--surface); color: var(--soft); border: 1px solid var(--line); }
+  .active-pill { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+  .flow-arrow { color: var(--muted); font-family: var(--mono); }
+
+  /* Glance */
+  .glance-board {
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .strip {
+    overflow-x: auto;
+    background: var(--surface);
+    padding: clamp(0.75rem, 2vw, 1.35rem);
+    border-bottom: 1px solid var(--line);
+  }
+  .strip :global(img) {
+    width: 100%;
+    min-width: 54rem;
+    border-radius: 12px;
+  }
+  .glance-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .glance-pillars > div {
+    padding: clamp(1.15rem, 2.5vw, 1.6rem);
+    display: grid; gap: 0.4rem; align-content: start;
+  }
+  .glance-pillars > div + div { border-left: 1px solid var(--line); }
+  .glance-pillars p { font-size: 0.9375rem; }
+
+  /* Multi-Agent Teamwork */
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .team-card {
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.25rem, 3vw, 1.85rem);
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 0.65rem;
+  }
+  .team-card > p { font-size: 0.96875rem; }
+  .team-card code, .bento-card p code {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 0.08em 0.38em;
+    border-radius: 5px;
+    font-size: 0.84em;
+  }
+  .team-demo {
+    background: var(--raised-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 1rem 1.1rem;
+    margin-bottom: 0.55rem;
+    display: grid;
+    gap: 0.65rem;
+    align-content: start;
+    font-size: 0.84375rem;
+  }
+  .demo-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .mention-tag {
+    font: 600 0.78rem/1.2 var(--mono);
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+  }
+  .demo-meta, .board-title {
+    font: 520 0.75rem/1.2 var(--mono);
+    color: var(--muted);
+  }
+  .demo-ask { color: var(--soft); }
+  .demo-reply {
+    display: grid;
+    grid-template-columns: 3px minmax(0, 1fr);
+    gap: 0.65rem;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.8rem;
+    color: var(--ink);
+  }
+  .reply-bar { background: var(--running); border-radius: 999px; }
+
+  .roster { display: grid; gap: 0.38rem; }
+  .member {
+    display: flex; align-items: center; gap: 0.55rem;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0.38rem 0.65rem;
+    font-size: 0.8125rem;
+  }
+  .member code {
+    background: transparent; border: none; padding: 0;
+    color: var(--muted); font-size: 0.76rem;
+  }
+  .member span { color: var(--ink); font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .member b {
+    margin-left: auto;
+    font: 550 0.7rem/1.2 var(--mono);
+    padding: 0.14rem 0.48rem;
+    border-radius: 999px;
+    flex: none;
+  }
+  .done-tag { background: var(--surface); color: var(--soft); border: 1px solid var(--line); }
+  .run-tag { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+  .board-post {
+    font-size: 0.8125rem;
+    color: var(--soft);
+    line-height: 1.48;
+  }
+  .mention-inline {
+    font-family: var(--mono); font-size: 0.78rem; font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* Guardian / Asks */
+  .asks {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  .asks-copy > p { margin-top: 1.1rem; }
+  .rules {
+    margin-top: 1.75rem;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+  .rule { padding: 1rem 1.2rem; display: grid; gap: 0.25rem; }
+  .rule + .rule { border-top: 1px solid var(--line); }
+  .rule dt {
+    display: flex; align-items: center; gap: 0.55rem;
+    font: 600 0.96875rem/1.3 var(--display);
+  }
+  .rule-icon {
+    display: inline-grid; place-items: center;
+    width: 1.35rem; height: 1.35rem; border-radius: 999px;
+    font: 700 0.75rem/1 var(--mono);
+  }
+  .rule-icon.go { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+  .rule-icon.ask { background: var(--asks); color: var(--asks-ink); border: 1px solid var(--asks-border); }
+  .rule dd { margin-left: 1.9rem; font-size: 0.9375rem; }
+
+  /* Devices */
+  .devices-head {
+    text-align: center;
+    max-width: 40rem;
+    margin: 0 auto 2.25rem;
+    display: grid;
+    justify-items: center;
+  }
+  .devices-head p { margin-top: 0.85rem; }
+  .columns {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-top: 0.9rem;
+  }
+  .col-card {
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 1.2rem 1.25rem;
+    display: grid; gap: 0.45rem; align-content: start;
+  }
+  .col-card p { font-size: 0.90625rem; }
+
+  /* Beside Bento Grid */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .bento-card {
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding: 1.35rem;
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 0.55rem;
+  }
+  .bento-card p { font-size: 0.9375rem; }
+
+  .mini {
+    background: var(--raised-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 0.85rem;
+    margin-bottom: 0.55rem;
+    font: 450 0.75rem/1.45 var(--mono);
+    min-height: 6.5rem;
+    display: grid;
+    align-content: center;
+    gap: 0.35rem;
+  }
+  .mini-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 0.4rem;
+    color: var(--muted); font-size: 0.72rem; margin-bottom: 0.1rem;
+  }
+  .stat b { font-weight: 600; }
+  .plus { color: light-dark(#1a7f37, #4ac26b); }
+  .minus { color: light-dark(#cf222e, #ff8182); }
+  .line { padding: 0.12rem 0.4rem; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .line.del { background: light-dark(#ffebe9, #36191b); color: light-dark(#a40e26, #ff9492); }
+  .line.add { background: light-dark(#dafbe1, #153422); color: light-dark(#116329, #6fdd8b); }
+  .comment-chip {
+    font-family: var(--text); font-size: 0.72rem; font-weight: 500;
+    color: var(--soft); margin-top: 0.1rem;
+  }
+
+  .live-tag, .inspect {
+    padding: 0.1rem 0.45rem; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid var(--accent-border);
+    font-size: 0.68rem;
+    font-family: var(--mono);
+    white-space: nowrap;
+  }
+  .watch-tag {
+    padding: 0.1rem 0.45rem; border-radius: 999px;
+    background: var(--asks); color: var(--asks-ink);
+    border: 1px solid var(--asks-border);
+    font-size: 0.68rem;
+    white-space: nowrap;
+  }
+  .dim { color: var(--muted); }
+  .pass { color: light-dark(#1a7f37, #4ac26b); }
+
+  .url-pill {
+    display: flex; align-items: center; gap: 0.4rem;
+    background: var(--raised); border: 1px solid var(--line);
+    padding: 0.25rem 0.5rem; border-radius: 999px; font-size: 0.71rem;
+  }
+  .url-pill .inspect { margin-left: auto; }
+  .preview-mock {
+    background: var(--raised); border: 1px solid var(--line);
+    border-radius: 6px; padding: 0.45rem; display: grid; gap: 0.35rem;
+  }
+  .mock-h { height: 0.45rem; width: 52%; border-radius: 3px; background: var(--line-strong); }
+  .mock-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+  .mock-row span { height: 1.15rem; border-radius: 4px; background: var(--surface); border: 1px solid var(--line); }
+
+  .canvas-nodes {
+    display: flex; align-items: center; justify-content: center; gap: 0.35rem;
+    font-family: var(--text); font-weight: 540; font-size: 0.78rem;
+    margin-top: 0.15rem;
+  }
+  .canvas-nodes span {
+    padding: 0.32rem 0.62rem; border-radius: 8px;
+    background: var(--raised); border: 1px solid var(--line);
+  }
+  .canvas-nodes span.hi {
+    background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border);
+  }
+  .join { width: 0.85rem; height: 1px; background: var(--line-strong); display: inline-block; }
+
+  .mini-pr { gap: 0.45rem; }
+  .mini-tags {
+    display: flex; flex-wrap: wrap; align-content: center; gap: 0.32rem;
+    font-family: var(--text);
+  }
+  .mini-tags span {
+    padding: 0.22rem 0.52rem; border-radius: 6px;
+    background: var(--raised); border: 1px solid var(--line);
+    font-size: 0.74rem; font-weight: 500; color: var(--ink);
+  }
+  .mini-tags .yours-tag {
+    background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border);
+  }
+
+  /* Local-First Closing Card */
+  .yours-card {
+    --primary: #eef1ef;
+    --primary-hover: #ffffff;
+    --primary-ink: #111413;
+    --raised: #1d2423;
+    --raised-subtle: #252e2c;
+    --ink: #eef1ef;
+    --soft: #a8b4b0;
+    --line: #2a3432;
+    --line-strong: #3b4946;
+
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(65% 80% at 95% 10%, rgb(79 197 177 / 0.16), transparent 70%),
+      radial-gradient(50% 70% at 10% 100%, rgb(47 180 255 / 0.12), transparent 70%),
+      #141918;
+    color: var(--ink);
+    border: 1px solid #283230;
+    border-radius: clamp(18px, 2.5vw, 28px);
+    padding: clamp(2.25rem, 5.5vw, 4rem);
+    display: grid;
+    gap: 1.25rem;
+  }
+  .yours-prism {
+    position: absolute; inset: 0 0 auto; height: 3px;
+    background: var(--prism); opacity: 0.85;
+  }
+  .yours-trust {
+    display: flex; flex-wrap: wrap; gap: 0.45rem;
+  }
+  .yours-trust span {
+    font: 520 0.75rem/1.2 var(--mono);
+    padding: 0.3rem 0.65rem; border-radius: 999px;
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    color: #cde3de;
+  }
+  .yours-card h2 { max-width: 28rem; }
+  .yours-lead {
+    max-width: 41rem;
+    font-size: 1.09375rem;
+    color: var(--soft);
+  }
+  .yours-actions {
+    margin-top: 0.65rem;
+    display: grid;
+    gap: 1.15rem;
+  }
+  .more {
+    display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem;
+    font-size: 0.9375rem;
+  }
+  .more a { color: #8adcd0; text-decoration-color: rgb(138 220 208 / 0.35); }
+  .more a:hover { color: #ffffff; text-decoration-color: #ffffff; }
+  .langs {
+    font-size: 0.84375rem;
+    color: #7e8d89;
+    padding-top: 0.35rem;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 60rem) {
+    .section-split, .agents-head, .asks, .team-grid { grid-template-columns: 1fr; }
+    .glance-pillars { grid-template-columns: 1fr; }
+    .glance-pillars > div + div { border-left: none; border-top: 1px solid var(--line); }
+    .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 40rem) {
+    .bento, .columns { grid-template-columns: 1fr; }
+    .stage-top { align-items: flex-end; }
+    .tabs button { padding: 0.34rem 0.65rem; font-size: 0.78125rem; }
+    .agent { width: 4.5rem; margin-right: 0.35rem; }
+  }
+  @media (max-width: 27rem) {
+    .agent { display: none; }
+    .stage-top { justify-content: center; }
   }
 </style>
 
 <script>
   import "../scripts/mascot.ts";
+  import "../scripts/showcase.ts";
 </script>
