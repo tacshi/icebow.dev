@@ -1,0 +1,164 @@
+---
+import type { Messages } from "../lib/i18n";
+
+interface Props { t: Messages }
+const { t } = Astro.props;
+
+const plugins = [
+  { name: "Linear", note: t.plugLinear },
+  { name: "Notion", note: t.plugNotion },
+  { name: "Slack", note: t.plugSlack },
+  { name: "Discord", note: t.plugDiscord, accent: true },
+  { name: "Figma", note: t.plugFigma },
+  { name: "Jira & Confluence", note: t.plugJira },
+  { name: "Azure DevOps", note: t.plugAzure },
+  { name: "Mobile OTA Installer", note: t.plugOta },
+  { name: "Preview Tunnel", note: t.plugTunnel },
+  { name: "Soniox", note: t.plugSoniox },
+  { name: "Speech Server", note: t.plugSpeech },
+  { name: "TV Remote", note: t.plugTv },
+] as const;
+
+const abilities = [
+  t.abilWebhooks,
+  t.abilNotices,
+  t.abilAudio,
+  t.abilSchedules,
+  t.abilCanvases,
+  t.abilLimits,
+];
+---
+
+<section class="wrap plugins-section">
+  <div class="plugins-box">
+    <div class="plugins-head">
+      <div>
+        <span class="eyebrow">{t.pluginsLabel}</span>
+        <h2>{t.pluginsTitle}</h2>
+      </div>
+      <p class="soft">{t.pluginsBody}</p>
+    </div>
+
+    <ul class="plugins-grid" role="list" aria-label={t.pluginsList}>
+      {plugins.map((plugin) => (
+        <li class:list={["plugin-card", { featured: "accent" in plugin && plugin.accent }]}>
+          <div class="plugin-top">
+            <span class="plugin-dot" aria-hidden="true"></span>
+            <strong>{plugin.name}</strong>
+          </div>
+          <span class="plugin-note">{plugin.note}</span>
+        </li>
+      ))}
+    </ul>
+
+    <div class="abilities-bar">
+      <div class="abilities-copy">
+        <span class="abilities-label">{t.pluginsAuthorLabel}</span>
+        <p class="soft">{t.pluginsAuthorBody}</p>
+      </div>
+      <ul class="abilities-chips" role="list">
+        {abilities.map((ability) => <li>{ability}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .plugins-box {
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.35rem, 3.5vw, 2.5rem);
+    display: grid;
+    gap: 1.75rem;
+  }
+  .plugins-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.1fr);
+    gap: 1.25rem clamp(2rem, 5vw, 4rem);
+    align-items: end;
+  }
+  .plugins-head h2 { margin-top: 0.55rem; }
+
+  .plugins-grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.7rem;
+  }
+  .plugin-card {
+    background: var(--raised-subtle);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 0.95rem;
+    display: grid;
+    gap: 0.28rem;
+    align-content: start;
+  }
+  .plugin-card.featured {
+    border-color: var(--accent-border);
+  }
+  .plugin-top {
+    display: flex; align-items: center; gap: 0.45rem;
+  }
+  .plugin-dot {
+    width: 0.4rem; height: 0.4rem; border-radius: 999px; flex: none;
+    background: var(--running); opacity: 0.85;
+  }
+  .plugin-top strong {
+    font-size: 0.90625rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+  }
+  .plugin-note {
+    font-size: 0.8125rem;
+    color: var(--soft);
+    line-height: 1.4;
+  }
+
+  .abilities-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: 1rem 2rem;
+    align-items: center;
+    padding-top: 1.35rem;
+    border-top: 1px solid var(--line);
+  }
+  .abilities-copy { display: grid; gap: 0.35rem; }
+  .abilities-label {
+    font: 550 0.75rem/1.2 var(--mono);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--accent);
+  }
+  .abilities-copy p { font-size: 0.875rem; line-height: 1.5; }
+  .abilities-chips {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    justify-content: flex-end;
+  }
+  .abilities-chips li {
+    font: 520 0.78125rem/1.2 var(--mono);
+    padding: 0.32rem 0.65rem;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+
+  @media (max-width: 60rem) {
+    .plugins-head, .abilities-bar { grid-template-columns: 1fr; }
+    .plugins-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .abilities-chips { justify-content: flex-start; }
+  }
+  @media (max-width: 42rem) {
+    .plugins-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 26rem) {
+    .plugins-grid { grid-template-columns: 1fr; }
+  }
+</style>

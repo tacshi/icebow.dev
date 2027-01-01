@@ -1,43 +1,76 @@
 ---
 import approvalDark from "../assets/shots/dark-approval.webp";
+import canvasDark from "../assets/shots/dark-canvas.webp";
 import changesDark from "../assets/shots/dark-changes.webp";
-import glanceDark from "../assets/shots/dark-glance.webp";
+import overviewDark from "../assets/shots/dark-glance.webp";
+import mobileDark from "../assets/shots/dark-mobile.webp";
+import teamDark from "../assets/shots/dark-team.webp";
+import tunnelDark from "../assets/shots/dark-tunnel.webp";
 import approvalLight from "../assets/shots/light-approval.webp";
+import canvasLight from "../assets/shots/light-canvas.webp";
 import changesLight from "../assets/shots/light-changes.webp";
-import glanceLight from "../assets/shots/light-glance.webp";
+import overviewLight from "../assets/shots/light-glance.webp";
+import mobileLight from "../assets/shots/light-mobile.webp";
+import teamLight from "../assets/shots/light-team.webp";
+import tunnelLight from "../assets/shots/light-tunnel.webp";
+import AnimatedShot from "../components/AnimatedShot.astro";
 import Approval from "../components/Approval.astro";
 import Devices from "../components/Devices.astro";
 import Downloads from "../components/Downloads.astro";
 import Inline from "../components/Inline.astro";
 import Mascot from "../components/Mascot.astro";
+import MoveSession from "../components/MoveSession.astro";
+import PhoneShowcase from "../components/PhoneShowcase.astro";
+import PluginsShowcase from "../components/PluginsShowcase.astro";
 import Shot from "../components/Shot.astro";
+import TeamBoard from "../components/TeamBoard.astro";
 import Base from "../layouts/Base.astro";
 import { catalogs, type Locale } from "../lib/i18n";
-import { REPOSITORY } from "../lib/site";
+import { PHONE_BETA_STATE, REPOSITORY } from "../lib/site";
 
 export function getStaticPaths() {
-  return [undefined, ...Object.keys(catalogs)].map(lang => ({ params: { lang } }));
+  return [undefined, ...Object.keys(catalogs)].map((lang) => ({ params: { lang } }));
 }
 
 const lang = Astro.params.lang as Locale | undefined;
 const t = catalogs[lang ?? "en"];
+const announcementText = {
+  both: t.announcement,
+  ios: t.announcementIos,
+  android: t.announcementAndroid,
+  none: t.announcementSoon,
+}[PHONE_BETA_STATE];
+const betasText = {
+  both: t.betas,
+  ios: t.betasIos,
+  android: t.betasAndroid,
+  none: t.betasSoon,
+}[PHONE_BETA_STATE];
 
 const agents = [
   "Claude Code",
   "Codex",
-  "Antigravity",
+  "agy",
   "OpenCode",
   "Grok Build",
   "GitHub Copilot",
+  "Pi",
   "Factory Droid",
   "Amp",
-  "Pi",
   "Trae",
   "OMP",
+  "Kiro",
+  "Qwen Code",
+  "Kimi Code",
+  "Cline",
+  "Auggie",
+  "Kilo Code",
+  "Mistral Vibe",
+  "Junie",
+  "Devin",
 ];
 
 const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket", "Azure DevOps"];
-const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Confluence", "Cloudflare"];
 ---
 
 <Base
@@ -54,7 +87,7 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
           <span class="pulse" aria-hidden="true"></span>
           <span class="ver">Icebow 0.1</span>
           <span class="sep" aria-hidden="true">·</span>
-          <span class="soft">{t.announcement}</span>
+          <span class="soft">{announcementText}</span>
           <span class="arrow" aria-hidden="true">→</span>
         </a>
         <h1>{t.heading}</h1>
@@ -65,7 +98,7 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
           <span aria-hidden="true">·</span>
           <span>{t.local}</span>
           <span aria-hidden="true">·</span>
-          <a href="/download#phones">{t.betas}</a>
+          <a href="/download#phones">{betasText}</a>
         </p>
       </div>
 
@@ -95,6 +128,54 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
               <span class="dot dot-ask" aria-hidden="true"></span>
               <span>{t.approval}</span>
             </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-team"
+              aria-controls="panel-team"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="team"
+            >
+              <span class="dot dot-team" aria-hidden="true"></span>
+              <span>{t.teamView}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-canvas"
+              aria-controls="panel-canvas"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="canvas"
+            >
+              <span class="dot dot-run" aria-hidden="true"></span>
+              <span>{t.canvasView}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-tunnel"
+              aria-controls="panel-tunnel"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="tunnel"
+            >
+              <span class="dot dot-team" aria-hidden="true"></span>
+              <span>{t.tunnelView}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-phone"
+              aria-controls="panel-phone"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="phone"
+            >
+              <span class="dot dot-phone" aria-hidden="true"></span>
+              <span>{t.mobileView}</span>
+            </button>
           </div>
           <div class="agent"><Mascot id="hero" class="figure" /></div>
         </div>
@@ -107,6 +188,7 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
               aria-labelledby="tab-changes"
               data-panel="changes"
               data-visible="true"
+              tabindex="0"
               class="window"
             >
               <Shot
@@ -135,6 +217,78 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
                 alt={t.approvalAlt}
               />
             </div>
+            <div
+              id="panel-team"
+              role="tabpanel"
+              aria-labelledby="tab-team"
+              data-panel="team"
+              data-visible="false"
+              aria-hidden="true"
+              inert
+              class="window"
+            >
+              <Shot
+                light={teamLight}
+                dark={teamDark}
+                priority="low"
+                sizes="(min-width: 78rem) 72rem, 94vw"
+                alt={t.teamViewAlt}
+              />
+            </div>
+            <div
+              id="panel-canvas"
+              role="tabpanel"
+              aria-labelledby="tab-canvas"
+              data-panel="canvas"
+              data-visible="false"
+              aria-hidden="true"
+              inert
+              class="window"
+            >
+              <Shot
+                light={canvasLight}
+                dark={canvasDark}
+                priority="low"
+                sizes="(min-width: 78rem) 72rem, 94vw"
+                alt={t.canvasAlt}
+              />
+            </div>
+            <div
+              id="panel-tunnel"
+              role="tabpanel"
+              aria-labelledby="tab-tunnel"
+              data-panel="tunnel"
+              data-visible="false"
+              aria-hidden="true"
+              inert
+              class="window"
+            >
+              <Shot
+                light={tunnelLight}
+                dark={tunnelDark}
+                priority="low"
+                sizes="(min-width: 78rem) 72rem, 94vw"
+                alt={t.tunnelAlt}
+              />
+            </div>
+            <div
+              id="panel-phone"
+              role="tabpanel"
+              aria-labelledby="tab-phone"
+              data-panel="phone"
+              data-visible="false"
+              aria-hidden="true"
+              inert
+              class="window"
+            >
+              <Shot
+                light={mobileLight}
+                dark={mobileDark}
+                priority="low"
+                sizes="(min-width: 78rem) 72rem, 94vw"
+                alt={t.mobileAlt}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -153,7 +307,7 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
         </p>
       </div>
 
-      <ul class="agent-grid" aria-label={t.agentsList}>
+      <ul class="agent-grid" role="list" aria-label={t.agentsList}>
         {agents.map((name) => (
           <li class="agent-chip">
             <span class="chip-dot" aria-hidden="true"></span>
@@ -166,35 +320,47 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
       </ul>
 
       <div class="handoff" aria-label={t.switchExample}>
-        <span class="handoff-label">{t.thread}</span>
+        <div class="handoff-meta">
+          <span class="handoff-label">{t.thread}</span>
+          <span class="quota-note">{t.quotaTracked}</span>
+        </div>
         <div class="handoff-flow">
-          <span class="step-pill muted-pill">{t.planStep}</span>
-          <span class="flow-arrow" aria-hidden="true">→</span>
-          <span class="step-pill active-pill">{t.continueStep}</span>
+          <span class="step-pill quota-pill">
+            <span class="quota-bar" aria-hidden="true"><i></i></span>
+            <span>{t.quotaEmpty}</span>
+          </span>
+          <span class="flow-bridge" aria-hidden="true">
+            <span class="bridge-tag">{t.quotaMode}</span>
+            <span class="flow-arrow">→</span>
+          </span>
+          <span class="step-pill active-pill">
+            <span class="dot dot-run" aria-hidden="true"></span>
+            <span>{t.continueStep}</span>
+          </span>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="wrap glance">
+  <section class="wrap overview">
     <div class="section-split">
       <div>
-        <span class="eyebrow">{t.glanceLabel}</span>
-        <h2>{t.glanceTitle}</h2>
+        <span class="eyebrow">{t.overviewLabel}</span>
+        <h2>{t.overviewTitle}</h2>
       </div>
-      <p class="soft">{t.glanceBody}</p>
+      <p class="soft">{t.overviewBody}</p>
     </div>
 
-    <div class="glance-board">
+    <div class="overview-board">
       <div class="strip" role="region" aria-label={t.cards} tabindex="0">
         <Shot
-          light={glanceLight}
-          dark={glanceDark}
+          light={overviewLight}
+          dark={overviewDark}
           sizes="(min-width: 78rem) 72rem, 60rem"
-          alt={t.glanceAlt}
+          alt={t.overviewAlt}
         />
       </div>
-      <div class="glance-pillars">
+      <div class="overview-pillars">
         <div>
           <h3>{t.worktrees}</h3>
           <p class="soft">{t.worktreesBody}</p>
@@ -211,55 +377,7 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
     </div>
   </section>
 
-  <section class="wrap teamwork">
-    <div class="section-split">
-      <div>
-        <span class="eyebrow">{t.teamLabel}</span>
-        <h2>{t.teamTitle}</h2>
-      </div>
-      <p class="soft">{t.teamBody}</p>
-    </div>
-
-    <div class="team-grid">
-      <article class="team-card">
-        <div class="team-demo" aria-hidden="true">
-          <div class="demo-head">
-            <span class="mention-tag">@codex</span>
-            <span class="demo-meta">{t.sidecar}</span>
-          </div>
-          <p class="demo-ask"><Inline text={t.reviewAsk} /></p>
-          <div class="demo-reply">
-            <span class="reply-bar"></span>
-            <p><Inline text={t.reviewReply} /></p>
-          </div>
-        </div>
-        <h3>{t.opinion}</h3>
-        <p class="soft">
-          <Inline text={t.opinionBody} />
-        </p>
-      </article>
-
-      <article class="team-card">
-        <div class="team-demo" aria-hidden="true">
-          <div class="demo-head">
-            <span class="board-title">{t.board}</span>
-            <span class="live-tag">{t.wake}</span>
-          </div>
-          <div class="roster">
-            <div class="member"><code>w-4k9m2x</code><span>{t.schema}</span><b class="done-tag">{t.done}</b></div>
-            <div class="member"><code>w-8tgh8e</code><span>{t.sync}</span><b class="run-tag">{t.working}</b></div>
-          </div>
-          <p class="board-post">
-            <span class="mention-inline">@w-8tgh8e</span> <Inline text={t.post} />
-          </p>
-        </div>
-        <h3>{t.boards}</h3>
-        <p class="soft">
-          <Inline text={t.boardsBody} />
-        </p>
-      </article>
-    </div>
-  </section>
+  <TeamBoard t={t} />
 
   <section class="wrap asks">
     <div class="asks-copy">
@@ -313,6 +431,10 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
     </div>
   </section>
 
+  <MoveSession t={t} />
+
+  <PhoneShowcase t={t} />
+
   <section class="wrap beside">
     <div class="section-split">
       <div>
@@ -320,6 +442,18 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
         <h2>{t.toolsTitle}</h2>
       </div>
       <p class="soft">{t.toolsBody}</p>
+    </div>
+
+    <div class="stage-reel">
+      <AnimatedShot
+        light="/demos/light-stage.webp"
+        dark="/demos/dark-stage.webp"
+        posterLight="/demos/light-stage-poster.webp"
+        posterDark="/demos/dark-stage-poster.webp"
+        alt={t.stageDemoAlt}
+        pauseLabel={t.demoPause}
+        playLabel={t.demoPlay}
+      />
     </div>
 
     <div class="bento">
@@ -383,15 +517,55 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
       </article>
 
       <article class="bento-card">
-        <div class="mini mini-tags" aria-hidden="true">
-          {connectors.map((item) => <span>{item}</span>)}
-          <span class="yours-tag">{t.built}</span>
+        <div class="mini mini-sched" aria-hidden="true">
+          <div class="mini-bar"><span>{t.schedCron}</span><span class="live-tag">{t.schedBadge}</span></div>
+          <div class="sched-row">
+            <span class="dot dot-run"></span>
+            <span>{t.schedCheck}</span>
+          </div>
         </div>
-        <h3>{t.plugins}</h3>
-        <p class="soft">{t.pluginsBody}</p>
+        <h3>{t.schedules}</h3>
+        <p class="soft">{t.schedulesBody}</p>
+      </article>
+
+      <article class="bento-card">
+        <div class="mini mini-search" aria-hidden="true">
+          <div class="search-pill">
+            <span class="dim">⌕</span>
+            <span>{t.searchQuery}</span>
+          </div>
+          <div class="search-hit">{t.searchHit}</div>
+        </div>
+        <h3>{t.search}</h3>
+        <p class="soft">{t.searchBody}</p>
+      </article>
+
+      <article class="bento-card">
+        <div class="mini mini-ask" aria-hidden="true">
+          <div class="ask-bubble">{t.askSettingsPrompt}</div>
+          <div class="ask-confirm"><span class="pass">✓</span> {t.askSettingsReply}</div>
+        </div>
+        <h3>{t.askSettings}</h3>
+        <p class="soft">{t.askSettingsBody}</p>
+      </article>
+
+      <article class="bento-card">
+        <div class="mini mini-personal" aria-hidden="true">
+          <div class="mini-bar"><span>{t.personalFonts}</span><span class="live-tag">{t.personalLangs}</span></div>
+          <div class="font-swatches">
+            <span>Aa</span>
+            <span>字</span>
+            <code>{"{}"}</code>
+            <span class="bg-swatch">{t.personalBg}</span>
+          </div>
+        </div>
+        <h3>{t.personal}</h3>
+        <p class="soft">{t.personalBody}</p>
       </article>
     </div>
   </section>
+
+  <PluginsShowcase t={t} />
 
   <section class="wrap yours">
     <div class="yours-card">
@@ -465,7 +639,7 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
 
   .lead {
     margin-block: 1.25rem 1.85rem;
-    max-width: 39rem;
+    max-width: 41rem;
     font-size: clamp(1.0625rem, 1.45vw, 1.21875rem);
     line-height: 1.58;
     color: var(--soft);
@@ -489,34 +663,76 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
     padding-inline: clamp(0.25rem, 1.5vw, 1.25rem);
   }
   .tabs {
-    display: inline-flex; flex-wrap: wrap; gap: 0.35rem;
+    --fade-size: 2rem;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.3rem;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: inline proximity;
+    scroll-padding-inline: var(--fade-size);
     background: var(--surface);
     border: 1px solid var(--line);
     padding: 0.25rem;
     border-radius: 999px;
     margin-bottom: 0.85rem;
+    mask:
+      linear-gradient(black, black) no-clip subtract,
+      linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+      linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+    transition: --fade-start 0.2s, --fade-end 0.2s;
   }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .tabs {
+        animation: reveal-fade-start linear both, hide-fade-end linear both;
+        animation-timeline: scroll(self inline);
+        animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+      }
+    }
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs.more-start { --fade-start: var(--fade-size); }
+  .tabs.more-end { --fade-end: var(--fade-size); }
+  @keyframes reveal-fade-start { to { --fade-start: var(--fade-size); } }
+  @keyframes hide-fade-end { from { --fade-end: var(--fade-size); } }
+
   .tabs button {
+    flex: none;
+    scroll-snap-align: start;
+    position: relative;
     display: inline-flex; align-items: center; gap: 0.45rem;
+    min-block-size: 2.15rem;
     padding: 0.38rem 0.85rem;
     border-radius: 999px;
     border: 1px solid transparent;
     background: transparent;
     color: var(--soft);
     font: 530 0.84375rem/1.2 var(--text);
+    white-space: nowrap;
     cursor: pointer;
-    transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
   }
   .tabs button:hover { color: var(--ink); }
   .tabs button[aria-selected="true"] {
     background: var(--raised);
     color: var(--ink);
-    border-color: var(--line);
+    border-color: var(--line-strong);
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  }
+  .tabs button[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0.85rem 0.18rem;
+    border-block-end: 2px solid var(--accent);
+    border-radius: 999px;
   }
   .dot { width: 0.45rem; height: 0.45rem; border-radius: 999px; flex: none; }
   .dot-run { background: var(--running); }
   .dot-ask { background: var(--needs-you); }
+  .dot-team { background: #3ea8e8; }
+  .dot-phone { background: #e87ab3; }
 
   .agent {
     width: clamp(4.75rem, 9.5vw, 7.5rem);
@@ -529,10 +745,12 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
   .agent :global(.mascot-hands) {
     width: 100%; height: auto;
     margin-block: -5.39% -11.77%;
-    animation: grip 0.45s 0.65s ease-out both;
   }
-  .agent :global(.bow) { animation: rise 0.8s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
-  .agent :global(.body) { animation: rise 0.8s 0.1s cubic-bezier(0.2, 1.08, 0.3, 1) both; }
+  @media (prefers-reduced-motion: no-preference) {
+    .agent :global(.mascot-hands) { animation: grip 0.45s 0.65s ease-out both; }
+    .agent :global(.bow) { animation: rise 0.8s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+    .agent :global(.body) { animation: rise 0.8s 0.1s cubic-bezier(0.2, 1.08, 0.3, 1) both; }
+  }
   .agent :global(.eyes) { transform: translate(-12px, 0); transition: transform 0.18s ease-out; }
   @keyframes rise { from { transform: translateY(100%); } }
   @keyframes grip { from { transform: translateY(45%); opacity: 0; } }
@@ -549,6 +767,7 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
       0 2px 6px rgb(0 0 0 / 0.05);
   }
   .window-stack {
+    position: relative;
     display: grid;
     border-radius: clamp(8px, 1vw, 13px);
     overflow: hidden;
@@ -558,6 +777,11 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
   .window {
     grid-area: 1 / 1;
     background: light-dark(#f4f3ee, #181a19);
+  }
+  .window.preview-window {
+    position: absolute;
+    inset: 0;
+    overflow: auto;
   }
   .window[data-visible="true"] {
     opacity: 1;
@@ -571,15 +795,10 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
   }
 
   /* Shared Section Rhythm */
-  section:not(.hero) { margin-top: clamp(4.75rem, 10vw, 8.25rem); }
-  .section-split {
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 1.25rem clamp(2rem, 5vw, 4.5rem);
-    align-items: end;
-    margin-bottom: 2.25rem;
+  section:not(.hero), :global(section.move-section), :global(section.phone-section), :global(section.plugins-section), :global(section.teamwork) {
+    margin-top: clamp(4.75rem, 10vw, 8.25rem);
   }
-  .section-split h2, .agents-head h2, .asks-copy h2, .devices-head h2 { margin-top: 0.55rem; }
+  .agents-head h2, .asks-copy h2, .devices-head h2 { margin-top: 0.55rem; }
 
   /* Agents & Protocol */
   .agents-box {
@@ -597,23 +816,27 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
     align-items: end;
   }
   .agents-head :global(a) { color: var(--accent); text-decoration-color: var(--accent-border); }
+  .agents-head :global(code) {
+    background: var(--surface); border: 1px solid var(--line);
+    padding: 0.08em 0.36em; border-radius: 5px; font-size: 0.86em; color: var(--ink);
+  }
 
   .agent-grid {
     list-style: none; padding: 0;
-    display: flex; flex-wrap: wrap; gap: 0.55rem;
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
   }
   .agent-chip {
-    display: inline-flex; align-items: center; gap: 0.5rem;
-    padding: 0.5rem 0.9rem;
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.44rem 0.82rem;
     border-radius: 999px;
     background: var(--raised-subtle);
     border: 1px solid var(--line);
-    font: 530 0.9375rem/1.2 var(--text);
+    font: 530 0.875rem/1.2 var(--text);
     color: var(--ink);
   }
   .chip-dot {
-    width: 0.4rem; height: 0.4rem; border-radius: 999px;
-    background: var(--running); opacity: 0.8;
+    width: 0.38rem; height: 0.38rem; border-radius: 999px;
+    background: var(--running); opacity: 0.82;
   }
   .agent-chip.acp {
     background: var(--accent-soft);
@@ -626,29 +849,60 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
   }
 
   .handoff {
-    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 0.75rem 1.25rem;
+    display: grid;
+    gap: 0.85rem;
     padding-top: 1.25rem;
     border-top: 1px solid var(--line);
     font-size: 0.84375rem;
+  }
+  .handoff-meta {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 0.4rem 1rem;
   }
   .handoff-label {
     font: 550 0.75rem/1.2 var(--mono);
     text-transform: uppercase; letter-spacing: 0.05em;
     color: var(--muted);
   }
-  .handoff-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
-  .step-pill {
-    font: 500 0.8125rem/1.25 var(--mono);
-    padding: 0.3rem 0.65rem;
-    border-radius: 8px;
+  .quota-note {
+    font: 500 0.75rem/1.2 var(--mono);
+    color: var(--soft);
   }
-  .muted-pill { background: var(--surface); color: var(--soft); border: 1px solid var(--line); }
-  .active-pill { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
+  .handoff-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  .step-pill {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    font: 500 0.8125rem/1.25 var(--mono);
+    padding: 0.36rem 0.7rem;
+    border-radius: 9px;
+  }
+  .quota-pill {
+    background: var(--asks);
+    color: var(--asks-ink);
+    border: 1px solid var(--asks-border);
+  }
+  .quota-bar {
+    display: inline-flex; width: 1.9rem; height: 0.35rem;
+    border-radius: 999px; overflow: hidden;
+    background: color-mix(in srgb, var(--asks-ink) 20%, transparent);
+  }
+  .quota-bar i { width: 100%; background: var(--needs-you); display: block; }
+  .active-pill {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent-border);
+  }
+  .flow-bridge {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+  }
+  .bridge-tag {
+    font: 500 0.72rem/1.2 var(--mono);
+    padding: 0.18rem 0.5rem; border-radius: 999px;
+    background: var(--surface); color: var(--soft); border: 1px solid var(--line);
+  }
   .flow-arrow { color: var(--muted); font-family: var(--mono); }
 
-  /* Glance */
-  .glance-board {
+  /* Overview */
+  .overview-board {
     background: var(--raised);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
@@ -665,114 +919,16 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
     min-width: 54rem;
     border-radius: 12px;
   }
-  .glance-pillars {
+  .overview-pillars {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .glance-pillars > div {
+  .overview-pillars > div {
     padding: clamp(1.15rem, 2.5vw, 1.6rem);
     display: grid; gap: 0.4rem; align-content: start;
   }
-  .glance-pillars > div + div { border-left: 1px solid var(--line); }
-  .glance-pillars p { font-size: 0.9375rem; }
-
-  /* Multi-Agent Teamwork */
-  .team-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-  }
-  .team-card {
-    background: var(--raised);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    padding: clamp(1.25rem, 3vw, 1.85rem);
-    display: grid;
-    grid-template-rows: auto auto 1fr;
-    gap: 0.65rem;
-  }
-  .team-card > p { font-size: 0.96875rem; }
-  .team-card :global(code), .bento-card p :global(code) {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    padding: 0.08em 0.38em;
-    border-radius: 5px;
-    font-size: 0.84em;
-  }
-  .team-demo {
-    background: var(--raised-subtle);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-md);
-    padding: 1rem 1.1rem;
-    margin-bottom: 0.55rem;
-    display: grid;
-    gap: 0.65rem;
-    align-content: start;
-    font-size: 0.84375rem;
-  }
-  .demo-head {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 0.5rem;
-    padding-bottom: 0.55rem;
-    border-bottom: 1px solid var(--line);
-  }
-  .mention-tag {
-    font: 600 0.78rem/1.2 var(--mono);
-    color: var(--accent);
-    background: var(--accent-soft);
-    border: 1px solid var(--accent-border);
-    padding: 0.2rem 0.55rem;
-    border-radius: 999px;
-  }
-  .demo-meta, .board-title {
-    font: 520 0.75rem/1.2 var(--mono);
-    color: var(--muted);
-  }
-  .demo-ask { color: var(--soft); }
-  .demo-reply {
-    display: grid;
-    grid-template-columns: 3px minmax(0, 1fr);
-    gap: 0.65rem;
-    background: var(--raised);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    padding: 0.65rem 0.8rem;
-    color: var(--ink);
-  }
-  .reply-bar { background: var(--running); border-radius: 999px; }
-
-  .roster { display: grid; gap: 0.38rem; }
-  .member {
-    display: flex; align-items: center; gap: 0.55rem;
-    background: var(--raised);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    padding: 0.38rem 0.65rem;
-    font-size: 0.8125rem;
-  }
-  .member code {
-    background: transparent; border: none; padding: 0;
-    color: var(--muted); font-size: 0.76rem;
-  }
-  .member span { color: var(--ink); font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .member b {
-    margin-left: auto;
-    font: 550 0.7rem/1.2 var(--mono);
-    padding: 0.14rem 0.48rem;
-    border-radius: 999px;
-    flex: none;
-  }
-  .done-tag { background: var(--surface); color: var(--soft); border: 1px solid var(--line); }
-  .run-tag { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border); }
-  .board-post {
-    font-size: 0.8125rem;
-    color: var(--soft);
-    line-height: 1.48;
-  }
-  .mention-inline {
-    font-family: var(--mono); font-size: 0.78rem; font-weight: 600;
-    color: var(--accent);
-  }
+  .overview-pillars > div + div { border-left: 1px solid var(--line); }
+  .overview-pillars p { font-size: 0.9375rem; }
 
   /* Guardian / Asks */
   .asks {
@@ -807,7 +963,7 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
   /* Devices */
   .devices-head {
     text-align: center;
-    max-width: 40rem;
+    max-width: 42rem;
     margin: 0 auto 2.25rem;
     display: grid;
     justify-items: center;
@@ -828,7 +984,7 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
   }
   .col-card p { font-size: 0.90625rem; }
 
-  /* Beside Bento Grid */
+  /* Side Panel Bento Grid */
   .bento {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -846,6 +1002,13 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
     gap: 0.55rem;
   }
   .bento-card p { font-size: 0.9375rem; }
+  .bento-card p :global(code) {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 0.08em 0.38em;
+    border-radius: 5px;
+    font-size: 0.84em;
+  }
 
   .mini {
     grid-template-columns: minmax(0, 1fr);
@@ -928,12 +1091,55 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
     font-family: var(--text);
   }
   .mini-tags span {
-    padding: 0.22rem 0.52rem; border-radius: 6px;
+    padding: 0.2rem 0.48rem; border-radius: 6px;
     background: var(--raised); border: 1px solid var(--line);
-    font-size: 0.74rem; font-weight: 500; color: var(--ink);
+    font-size: 0.72rem; font-weight: 500; color: var(--ink);
   }
-  .mini-tags .yours-tag {
-    background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border);
+
+  .sched-row {
+    display: flex; align-items: center; gap: 0.45rem;
+    background: var(--raised); border: 1px solid var(--line);
+    border-radius: 8px; padding: 0.42rem 0.6rem;
+    font-family: var(--text); font-size: 0.76rem; color: var(--ink);
+  }
+  .search-pill {
+    display: flex; align-items: center; gap: 0.45rem;
+    background: var(--raised); border: 1px solid var(--line);
+    border-radius: 999px; padding: 0.32rem 0.65rem;
+    font-size: 0.76rem; color: var(--ink);
+  }
+  .search-hit {
+    font-family: var(--text); font-size: 0.74rem; color: var(--accent);
+    padding-inline: 0.2rem;
+  }
+  .ask-bubble {
+    background: var(--raised); border: 1px solid var(--line);
+    border-radius: 10px; padding: 0.38rem 0.6rem;
+    font-family: var(--text); font-size: 0.76rem; color: var(--ink);
+  }
+  .ask-confirm {
+    font-size: 0.72rem; color: var(--soft);
+    padding-inline: 0.15rem;
+  }
+  .font-swatches {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem;
+    font-family: var(--text);
+  }
+  .font-swatches > span, .font-swatches > code {
+    padding: 0.24rem 0.52rem; border-radius: 7px;
+    background: var(--raised); border: 1px solid var(--line);
+    font-size: 0.76rem; font-weight: 560; color: var(--ink);
+  }
+  .font-swatches .bg-swatch {
+    background: linear-gradient(125deg, var(--accent-soft), color-mix(in srgb, #3ea8e8 18%, var(--raised)));
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+
+  .stage-reel {
+    margin-bottom: 1.4rem;
+    box-shadow: 0 18px 46px -22px rgb(0 0 0 / 0.16);
+    border-radius: var(--radius-md);
   }
 
   /* Local-First Closing Card */
@@ -1000,32 +1206,32 @@ const connectors = ["Linear", "Notion", "Slack", "Discord", "Figma", "Jira & Con
 
   /* Responsive Breakpoints */
   @media (max-width: 60rem) {
-    .section-split, .agents-head, .asks, .team-grid { grid-template-columns: 1fr; }
-    .glance-pillars { grid-template-columns: 1fr; }
-    .glance-pillars > div + div { border-left: none; border-top: 1px solid var(--line); }
+    .agents-head, .asks { grid-template-columns: 1fr; }
+    .overview-pillars { grid-template-columns: 1fr; }
+    .overview-pillars > div + div { border-left: none; border-top: 1px solid var(--line); }
     .columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 56rem) {
+    .window[data-visible="false"] { display: none; }
+    .window.preview-window { position: static; inset: auto; overflow: visible; }
   }
   @media (max-width: 40rem) {
     .bento, .columns { grid-template-columns: 1fr; }
     .stage-top { align-items: flex-end; }
-    .tabs button { padding: 0.34rem 0.65rem; font-size: 0.78125rem; }
+    .tabs button { padding: 0.34rem 0.68rem; font-size: 0.78125rem; }
     .agent { width: 4.5rem; margin-right: 0.35rem; }
   }
-  @media (max-width: 27rem) {
-    .team-card, .bento-card, .team-demo, .mini { padding-inline: 0.75rem; }
-    .team-grid, .bento { grid-template-columns: minmax(0, 1fr); }
-    .team-demo { grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
-    .demo-head { flex-wrap: wrap; }
-    .member code { display: none; }
-    .member span { white-space: normal; }
-    .tabs { flex-wrap: nowrap; border-radius: 1.25rem; }
+  @media (max-width: 30rem) {
+    .bento-card, .mini { padding-inline: 0.85rem; }
+    .bento { grid-template-columns: minmax(0, 1fr); }
     .agent { display: none; }
     .stage-top { justify-content: center; }
   }
 </style>
 
 <script>
+  import "../scripts/demos.ts";
   import "../scripts/mascot.ts";
   import "../scripts/showcase.ts";
 </script>

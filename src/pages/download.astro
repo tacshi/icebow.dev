@@ -1,12 +1,27 @@
 ---
 import Base from "../layouts/Base.astro";
-import { ANDROID_BETA, RELEASES, REPOSITORY, TESTFLIGHT } from "../lib/site";
+import {
+  ANDROID_BETA,
+  LINUX_HOST_INSTALL,
+  PHONE_BETA_STATE,
+  RELEASES,
+  REPOSITORY,
+  TESTFLIGHT,
+} from "../lib/site";
+
+const pageDescription = {
+  both: "Download Icebow for Mac, Windows, and headless Linux hosts, open a host in a browser, or join the iPhone, iPad, and Android betas.",
+  ios: "Download Icebow for Mac, Windows, and headless Linux hosts, open a host in a browser, join the iOS beta in TestFlight, and track the upcoming Android beta.",
+  android: "Download Icebow for Mac, Windows, and headless Linux hosts, open a host in a browser, download the Android beta APK, and track the upcoming TestFlight beta.",
+  none: "Download Icebow for Mac, Windows, and headless Linux hosts, open a host in a browser, and track the upcoming iOS and Android betas.",
+}[PHONE_BETA_STATE];
 ---
 
-<Base title="Download Icebow" description="Icebow for Mac and Windows, and the betas for iPhone, iPad and Android.">
+<Base title="Download Icebow" description={pageDescription}>
   <article class="wrap">
     <span class="eyebrow">Releases</span>
     <h1>Download Icebow</h1>
+
     <div class="computers">
       <section class="os-card" data-for="mac">
         <div class="os-top">
@@ -16,6 +31,7 @@ import { ANDROID_BETA, RELEASES, REPOSITORY, TESTFLIGHT } from "../lib/site";
         <a class="button" href="/get/mac">Download for Mac</a>
         <p class="soft">Open the disk image and drag Icebow to Applications.</p>
       </section>
+
       <section class="os-card" data-for="windows">
         <div class="os-top">
           <h2>Windows</h2>
@@ -27,18 +43,80 @@ import { ANDROID_BETA, RELEASES, REPOSITORY, TESTFLIGHT } from "../lib/site";
           <strong>Run anyway</strong>.
         </p>
       </section>
+
+      <section class="os-card linux-card" data-for="linux">
+        <div class="os-top">
+          <h2>Linux headless host</h2>
+          <span class="req">x86_64 &amp; ARM64 · systemd or foreground</span>
+        </div>
+        <div class="cmd-row">
+          <pre tabindex="0" aria-label="Linux headless host install command"><code id="linux-install-cmd">{LINUX_HOST_INSTALL}</code></pre>
+          <span class="copy-wrap">
+            <button
+              type="button"
+              class="copy-btn"
+              command="--copy"
+              commandfor="linux-install-cmd"
+              aria-label="Copy Linux headless host install command"
+              data-copied-label="Copied"
+              data-failed-label="Copy failed"
+            >
+              <svg class="icon-copy" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
+                <path d="M10.5 5.5V3.5A1.5 1.5 0 0 0 9 2H3.5A1.5 1.5 0 0 0 2 3.5V9a1.5 1.5 0 0 0 1.5 1.5h2" />
+              </svg>
+              <svg class="icon-check" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M3 8.5 6.5 12 13 4.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <span class="copy-tip" role="status"></span>
+          </span>
+        </div>
+        <p class="soft">
+          Runs <code>icebowd</code> on a server or workstation without a screen. Pair it from your Mac, Windows PC, or
+          phone—or open it in a browser—to run agents and persistent terminals there.
+        </p>
+      </section>
     </div>
+
     <p class="after soft">
-      Icebow finds the agents on your computer and helps you sign in to them. You need
-      <a href="https://git-scm.com">Git</a> and an account with at least one agent. It keeps itself up to date after
-      that. Earlier versions and checksums are with <a href={RELEASES}>the releases on GitHub</a>.
+      Icebow finds the 20 built-in agents on your computer (plus any ACP agent) and helps you install or sign in to
+      them. You need <a href="https://git-scm.com">Git</a> and an account with at least one agent. Earlier versions and
+      checksums are with <a href={RELEASES}>the releases on GitHub</a>.
     </p>
+
+    <section id="browser" class="sub">
+      <div class="info-card">
+        <span class="eyebrow">Browser app</span>
+        <h2>Open a host in a browser</h2>
+        <p class="soft">
+          Nothing to install on the client. Browser access is off by default; turn it on for a host with
+          <code>icebowd web on</code> to serve that host's sessions on <code>127.0.0.1:4720</code>—reached locally, over
+          an SSH port forward, or behind your own HTTPS reverse proxy or <code>tailscale serve</code>.
+        </p>
+        <p class="soft">
+          Run <code>icebowd web</code> on that host to print a one-time link, or enter an 8-digit pairing code from
+          <strong>Settings → Devices</strong> when you visit its URL. See
+          <a href={`${REPOSITORY}/blob/main/docs/self-hosting.md#icebow-in-a-browser`}>Icebow in a browser</a>.
+        </p>
+      </div>
+    </section>
 
     <section id="phones" class="sub">
       <h2>Phones and tablets</h2>
       <p class="soft intro">
-        The phone apps are in beta. They show and drive the sessions on your computers, so set up Icebow on one first,
-        then pair them in <strong>Settings → Devices</strong>.
+        {PHONE_BETA_STATE === "both" && (
+          <>The iPhone, iPad, and Android apps are in beta. They show and drive the sessions, simulators, and screens on your computers, so set up Icebow on one first, then pair them in <strong>Settings → Devices</strong>.</>
+        )}
+        {PHONE_BETA_STATE === "ios" && (
+          <>The iPhone and iPad app is in TestFlight beta, and the Android beta opens soon. They show and drive the sessions, simulators, and screens on your computers once you pair them in <strong>Settings → Devices</strong>.</>
+        )}
+        {PHONE_BETA_STATE === "android" && (
+          <>The Android beta is available now, and the iPhone and iPad TestFlight beta opens soon. They show and drive the sessions, simulators, and screens on your computers once you pair them in <strong>Settings → Devices</strong>.</>
+        )}
+        {PHONE_BETA_STATE === "none" && (
+          <>The iPhone, iPad, and Android apps are opening for beta soon. They show and drive the sessions, simulators, and screens on your computers once you pair them in <strong>Settings → Devices</strong>.</>
+        )}
       </p>
       <dl>
         <div>
@@ -54,16 +132,16 @@ import { ANDROID_BETA, RELEASES, REPOSITORY, TESTFLIGHT } from "../lib/site";
           <dd>
             {ANDROID_BETA
               ? <><a href="/get/android">Download the APK</a> <span class="soft">Android 8 or later</span></>
-              : <span class="soft">The beta opens soon.</span>}
+              : <span class="soft">The Android beta opens soon.</span>}
           </dd>
         </div>
       </dl>
     </section>
 
     <section class="sub">
-      <h2>A server, or your own build</h2>
+      <h2>Self-hosting or building from source</h2>
       <p class="soft intro">
-        Icebow's host also runs by itself on a machine without a screen. See
+        Run your own encrypted relay or build every part of Icebow yourself. See
         <a href={`${REPOSITORY}/blob/main/docs/self-hosting.md`}>running parts of Icebow yourself</a> and
         <a href={`${REPOSITORY}/blob/main/docs/development.md`}>building it from source</a>.
       </p>
@@ -75,8 +153,10 @@ import { ANDROID_BETA, RELEASES, REPOSITORY, TESTFLIGHT } from "../lib/site";
   article { padding-block: 3.5rem 3rem; }
   h1 { margin-top: 0.55rem; }
   .computers {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 1.25rem; margin-top: 2.25rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+    margin-top: 2.25rem;
   }
   .os-card {
     background: var(--raised);
@@ -86,6 +166,10 @@ import { ANDROID_BETA, RELEASES, REPOSITORY, TESTFLIGHT } from "../lib/site";
     display: grid; gap: 1.1rem;
     justify-items: start; align-content: start;
   }
+  .linux-card {
+    grid-column: 1 / -1;
+    justify-items: stretch;
+  }
   .os-top { display: grid; gap: 0.25rem; }
   .req { font: 500 0.8125rem/1.3 var(--mono); color: var(--muted); }
   :global([data-system="mac"]) [data-for="mac"],
@@ -94,13 +178,102 @@ import { ANDROID_BETA, RELEASES, REPOSITORY, TESTFLIGHT } from "../lib/site";
     box-shadow: 0 0 0 1px var(--running);
   }
   :global([data-system="windows"]) [data-for="windows"] { order: -1; }
-  h2 { font-size: clamp(1.5rem, 2.8vw, 1.95rem); }
-  .after { max-width: 46rem; margin-top: 2rem; }
+  h2 { font-size: clamp(1.45rem, 2.6vw, 1.9rem); }
+
+  .cmd-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.65rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.75rem 0.65rem 1rem;
+  }
+  .cmd-row pre {
+    overflow-x: auto;
+    font: 500 0.84375rem/1.45 var(--mono);
+    color: var(--ink);
+  }
+  .copy-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+  .copy-btn {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    padding: 0.35rem;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--raised);
+    color: var(--ink);
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .copy-btn .icon-check { display: none; }
+  .copy-btn[data-copied] {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .copy-btn[data-copied] .icon-copy { display: none; }
+  .copy-btn[data-copied] .icon-check { display: block; }
+  .copy-tip {
+    position: absolute;
+    inset-block-end: calc(100% + 0.45rem);
+    inset-inline-end: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    font: 540 0.75rem/1.2 var(--mono);
+    padding: 0.24rem 0.55rem;
+    border-radius: 6px;
+    background: var(--ink);
+    color: var(--page);
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+  .copy-btn[data-copied] + .copy-tip,
+  .copy-btn[data-failed] + .copy-tip {
+    opacity: 1;
+  }
+
+  .os-card code, .info-card code {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    padding: 0.08em 0.38em;
+    border-radius: 5px;
+    font-size: 0.86em;
+    color: var(--ink);
+  }
+  .cmd-row code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: inherit;
+  }
+
+  .info-card {
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.35rem, 3vw, 2rem);
+    max-width: 48rem;
+    display: grid;
+    gap: 0.85rem;
+  }
+  .info-card h2 { margin-top: 0.1rem; }
+  .info-card a { color: var(--accent); text-decoration-color: var(--accent-border); }
+
+  .after { max-width: 48rem; margin-top: 2rem; }
   .after a, .intro a, dd a { color: var(--accent); text-decoration-color: var(--accent-border); }
-  .sub { margin-top: 4.5rem; }
-  .intro { max-width: 46rem; margin-top: 0.85rem; }
+  .sub { margin-top: 4rem; }
+  .intro { max-width: 48rem; margin-top: 0.85rem; }
   dl {
-    margin-top: 1.5rem; max-width: 46rem;
+    margin-top: 1.5rem; max-width: 48rem;
     background: var(--raised); border: 1px solid var(--line);
     border-radius: var(--radius-md); overflow: hidden;
   }
@@ -113,10 +286,12 @@ import { ANDROID_BETA, RELEASES, REPOSITORY, TESTFLIGHT } from "../lib/site";
   dd { margin: 0; }
   @media (max-width: 44rem) {
     .computers { grid-template-columns: 1fr; }
+    .linux-card { grid-column: auto; }
     dl div { grid-template-columns: 1fr; }
   }
 </style>
 
 <script>
   import "../scripts/system.ts";
+  import "../scripts/copy.ts";
 </script>
