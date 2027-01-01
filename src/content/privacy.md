@@ -6,10 +6,11 @@ own computers. This page says what leaves them, to whom, and how to stop it.
 ## What stays with you
 
 Sessions, settings, files handed over and logs are in `~/.icebow` on each computer, and what the app itself
-remembers is in the app's own folder. Keys and sign-ins are in the system's keychain (Keychain on a Mac,
-Credential Manager on Windows), or on a server without one in a file only you can read. A computer's password
-that you save to unlock it with Face ID stays on that phone. Logs are never sent anywhere by themselves: a
-problem report shows you everything in it before you post it.
+remembers is in the app's own folder. The keys and sign-ins you give Icebow are in Keychain on a Mac, and in the
+system keyring on a Linux desktop. On Windows they are in files inside `~/.icebow`, encrypted for your Windows account
+(with DPAPI), and on a Linux server without a keyring in a file there that only you can read. A computer's password
+that you save to unlock it with Face ID stays on that phone. Logs are never sent anywhere by themselves: a problem
+report shows you everything in it before you post it.
 
 ## Agents
 
@@ -31,11 +32,12 @@ relay of your own or Tailscale instead, and n0 is then not used.
 
 ## Notices on a phone
 
-While Icebow sleeps on your phone, your computer sends its notices (from sessions and plugins) through Icebow's push
-service (`push.icebow.dev`, on Cloudflare) to Apple or Google, who deliver them. What a notice says is encrypted on
-your computer and opened on your phone; none of them can read it. They see your phone's push token, and which computer
-and (when it opens one) which session a press opens, as ids. The service passes each notice on and keeps nothing of it;
-to stop floods it counts requests by address and token for a minute. `ICEBOW_PUSH=off` on a computer turns this off.
+While Icebow sleeps on your phone, your computer sends its notices (from sessions, Rex terminals and plugins) through
+Icebow's push service (`push.icebow.dev`, on Cloudflare) to Apple or Google, who deliver them. What a notice says is
+encrypted on your computer and opened on your phone; none of them can read it. They see your phone's push token, and as
+ids which computer it comes from and what a press opens (such as a session or a Rex terminal). The service passes each
+notice on and keeps nothing of it; to stop floods it counts requests by address and token for a minute.
+`ICEBOW_PUSH=off` on a computer turns this off.
 
 ## Connectors and plugins
 
@@ -100,8 +102,9 @@ logs it needs to serve and protect it.
 
 ## Leaving
 
-Uninstall Icebow, then delete `~/.icebow` to remove the sessions, settings and logs it kept on that computer. Keys and
-sign-ins stay in the system's keychain until you delete them there. Icebow's services keep nothing of yours, but for
+Uninstall Icebow, then delete `~/.icebow` to remove the sessions, settings and logs it kept on that computer. On Windows,
+and on a Linux server without a keyring, that removes your keys and sign-ins too. On a Mac they stay in Keychain, and on
+a Linux desktop in the system keyring, until you delete them there. Icebow's services keep nothing of yours, but for
 sealed webhooks of a plugin you added, which go as said above.
 
 ## Questions
