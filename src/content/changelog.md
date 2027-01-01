@@ -6,7 +6,8 @@ Icebow's first release, for Mac and Windows, with a host for Linux. Betas for iP
 
 - **Start here, finish there.** Move a live session to another of your computers with its conversation, files, unpushed
   commits, canvases and unsent message. Claude Code and agy (Google's Antigravity CLI) keep their own memory of the
-  work, and other agents get a full recap.
+  work, and other agents get a full recap. You or the team lead can move teammates between paired computers. The lead
+  stays with the board.
 - **One agent, or a whole team.** A lead starts teammates with the models you choose and shares a Team Board with them:
   tasks, owners, what waits for what, and news as it happens. Ask another agent in a side chat with `@`, or something on
   the side with `/btw`.
