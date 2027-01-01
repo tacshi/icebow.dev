@@ -45,8 +45,10 @@ if (showcase) {
       panel.inert = !active;
       if (active) {
         panel.removeAttribute("aria-hidden");
+        panel.setAttribute("tabindex", "0");
       } else {
         panel.setAttribute("aria-hidden", "true");
+        panel.removeAttribute("tabindex");
       }
     }
     scrollTabIntoView(next);
@@ -55,7 +57,7 @@ if (showcase) {
 
   const activate = (next: HTMLButtonElement, focus = false) => {
     const id = next.dataset.tab;
-    if (!id || showcase.dataset.active === id) {
+    if (!id || (showcase.dataset.active === id && next.getAttribute("aria-selected") === "true")) {
       if (focus) next.focus();
       return;
     }
@@ -106,19 +108,32 @@ if (showcase) {
     });
   }
 
-  // Scroll-fade fallback for browsers without CSS scroll-driven animations.
-  if (tablist && tabs.length > 1 && !CSS.supports("animation-timeline", "scroll()")) {
-    const first = tabs[0]!;
-    const last = tabs[tabs.length - 1]!;
-    const fadeObserver = new IntersectionObserver(
-      (entries) => {
-        for (const { target, intersectionRatio } of entries) {
-          tablist.classList.toggle(target === first ? "more-start" : "more-end", intersectionRatio < 1);
-        }
-      },
-      { root: tablist, threshold: 1, rootMargin: "1px" },
-    );
-    fadeObserver.observe(first);
-    fadeObserver.observe(last);
+  // Scroll-fade fallback for browsers without CSS scroll-driven animations, or when reduced motion disables animations.
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  if (tablist && tabs.length > 1) {
+    let fadeObserver: IntersectionObserver | undefined;
+    const syncFadeFallback = () => {
+      const needsFallback = !CSS.supports("animation-timeline", "scroll()") || reducedMotion.matches;
+      if (needsFallback && !fadeObserver) {
+        const first = tabs[0]!;
+        const last = tabs[tabs.length - 1]!;
+        fadeObserver = new IntersectionObserver(
+          (entries) => {
+            for (const { target, intersectionRatio } of entries) {
+              tablist.classList.toggle(target === first ? "more-start" : "more-end", intersectionRatio < 1);
+            }
+          },
+          { root: tablist, threshold: 1, rootMargin: "1px" },
+        );
+        fadeObserver.observe(first);
+        fadeObserver.observe(last);
+      } else if (!needsFallback && fadeObserver) {
+        fadeObserver.disconnect();
+        fadeObserver = undefined;
+        tablist.classList.remove("more-start", "more-end");
+      }
+    };
+    syncFadeFallback();
+    reducedMotion.addEventListener("change", syncFadeFallback);
   }
 }

@@ -1,4 +1,4 @@
-/** Interactive controls for the "From your phone" showcase: tabs, simulator theme/rotate, and Face ID demo. */
+/** Interactive controls for the "From your phone" showcase: tabs, simulator toggles, Face ID, and push approvals. */
 const root = document.querySelector<HTMLElement>("[data-phone-demo]");
 
 if (root) {
@@ -53,6 +53,7 @@ if (root) {
     });
   }
 
+  const unlockState = root.querySelector<HTMLElement>("[data-unlock-state]");
   const unlockBtn = root.querySelector<HTMLButtonElement>("[data-unlock-trigger]");
   const unlockLabel = root.querySelector<HTMLElement>("[data-unlock-label]");
   if (unlockBtn && unlockLabel) {
@@ -60,9 +61,30 @@ if (root) {
       const unlocked = unlockBtn.getAttribute("aria-pressed") === "true";
       const nextState = !unlocked;
       unlockBtn.setAttribute("aria-pressed", String(nextState));
+      if (unlockState) unlockState.dataset.unlockState = nextState ? "unlocked" : "locked";
       unlockLabel.textContent = nextState
         ? (unlockLabel.dataset.unlockedText ?? "")
         : (unlockLabel.dataset.lockedText ?? "");
     });
+  }
+
+  const pushBtns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-push-action]"));
+  const pushStatus = root.querySelector<HTMLElement>("[data-push-status]");
+  if (pushBtns.length > 0 && pushStatus) {
+    for (const btn of pushBtns) {
+      btn.addEventListener("click", () => {
+        const wasPressed = btn.getAttribute("aria-pressed") === "true";
+        for (const other of pushBtns) other.setAttribute("aria-pressed", "false");
+        if (wasPressed) {
+          pushStatus.textContent = "";
+          return;
+        }
+        btn.setAttribute("aria-pressed", "true");
+        pushStatus.textContent =
+          btn.dataset.pushAction === "allow"
+            ? (pushStatus.dataset.allowedText ?? "")
+            : (pushStatus.dataset.deniedText ?? "");
+      });
+    }
   }
 }

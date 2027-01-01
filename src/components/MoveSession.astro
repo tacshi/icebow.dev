@@ -132,6 +132,7 @@ const items = [
     border-radius: var(--radius-lg);
     padding: clamp(1.15rem, 3vw, 1.85rem);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.4rem;
     box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.06);
   }
@@ -164,6 +165,7 @@ const items = [
   }
 
   .host-box {
+    min-width: 0;
     background: var(--raised-subtle);
     border: 1px solid var(--line);
     border-radius: var(--radius-md);
@@ -210,7 +212,9 @@ const items = [
   }
 
   .transfer-lane {
+    min-width: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: 0.35rem;
   }
@@ -283,8 +287,12 @@ const items = [
   }
 
   @media (max-width: 56rem) {
-    .move-stage { grid-template-columns: 1fr; }
+    .move-stage { grid-template-columns: minmax(0, 1fr); }
     .move-svg { display: none; }
     .transfer-lane { padding-block: 0.2rem; }
   }
 </style>
+
+<script>
+  import "../scripts/arcs.ts";
+</script>

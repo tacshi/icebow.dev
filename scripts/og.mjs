@@ -5,19 +5,22 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
+const rootDir = fileURLToPath(new URL("..", import.meta.url));
 const tempBase = existsSync("/tmp") ? "/tmp" : tmpdir();
 const tempDir = mkdtempSync(join(tempBase, "icebow-og-"));
 const shotPngPath = join(tempDir, "shot.png");
 const svgPath = join(tempDir, "og.svg");
-const outPath = resolve("public/og.png");
+const shotSrcPath = join(rootDir, "src/assets/shots/light-changes.webp");
+const outPath = join(rootDir, "public/og.png");
 
 const bin = (name) => (existsSync(`/opt/homebrew/bin/${name}`) ? `/opt/homebrew/bin/${name}` : name);
 
 try {
   // Resize the hero screenshot to match the exact bezel width (1080px) at high quality.
-  execFileSync(bin("magick"), ["src/assets/shots/light-changes.webp", "-resize", "1080x", shotPngPath]);
+  execFileSync(bin("magick"), [shotSrcPath, "-resize", "1080x", shotPngPath]);
   const shotBase64 = readFileSync(shotPngPath).toString("base64");
 
   // Compute chip x positions cleanly (monospace 14px approx 8.4px/char + 28px padding).
@@ -147,7 +150,7 @@ try {
   <text x="600" y="224" text-anchor="middle" font-family="SF Pro Display, Helvetica Neue, sans-serif" font-size="18.5" font-weight="400" fill="#555d5a">Run Claude Code, Codex, agy and 17 more agents side by side across every</text>
   <text x="600" y="250" text-anchor="middle" font-family="SF Pro Display, Helvetica Neue, sans-serif" font-size="18.5" font-weight="400" fill="#555d5a">computer you own—move sessions, run teams, and steer from your phone.</text>
 
-  <!-- Agent chips (no Antigravity!) -->
+  <!-- Agent chips -->
   ${chipSvg}
 
   <!-- Mascot body peeking from behind window top bezel -->

@@ -140,11 +140,11 @@ const { kind, t } = Astro.props;
             </svg>
           </div>
           <div class="sim-rows">
-            <span>High tide · 14:20</span>
+            <span>{t.phoneSimLocation}</span>
             <b>2.4 m</b>
           </div>
           <div class="sim-rows">
-            <span>Cached offline</span>
+            <span>{t.phoneSimCache}</span>
             <b class="ok">7d</b>
           </div>
         </div>
@@ -195,14 +195,12 @@ const { kind, t } = Astro.props;
 <style>
   .mock-window {
     width: 100%;
-    height: 100%;
     min-height: 100%;
     display: grid;
     grid-template-columns: minmax(12rem, 16.5rem) minmax(0, 1fr);
     background: light-dark(#f4f3ee, #161918);
     color: var(--ink);
     font-size: 0.8125rem;
-    overflow: hidden;
   }
 
   .win-rail {
@@ -458,10 +456,13 @@ const { kind, t } = Astro.props;
   .ps-btn.main { background: var(--primary); color: var(--primary-ink); border-color: transparent; }
 
   @media (max-width: 56rem) {
-    .mock-window { grid-template-columns: 1fr; }
+    .mock-window { grid-template-columns: minmax(0, 1fr); }
     .win-rail { display: none; }
     .kanban { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .phone-stage { grid-template-columns: 1fr; }
+    .phone-stage { grid-template-columns: minmax(0, 1fr); }
     .ps-right { display: none; }
+  }
+  @media (max-width: 34rem) {
+    .kanban { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

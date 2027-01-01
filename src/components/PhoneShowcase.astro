@@ -17,13 +17,42 @@ const { t } = Astro.props;
         </div>
 
         <div class="phone-tabs" role="tablist" aria-label={t.phoneLabel}>
-          <button type="button" role="tab" id="ptab-sim" aria-selected="true" data-ptab="sim">{t.phoneTabSim}</button>
-          <button type="button" role="tab" id="ptab-screen" aria-selected="false" tabindex="-1" data-ptab="screen">{t.phoneTabScreen}</button>
-          <button type="button" role="tab" id="ptab-push" aria-selected="false" tabindex="-1" data-ptab="push">{t.phoneTabPush}</button>
+          <button
+            type="button"
+            role="tab"
+            id="ptab-sim"
+            aria-controls="ppanel-sim"
+            aria-selected="true"
+            data-ptab="sim"
+          >
+            {t.phoneTabSim}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="ptab-screen"
+            aria-controls="ppanel-screen"
+            aria-selected="false"
+            tabindex="-1"
+            data-ptab="screen"
+          >
+            {t.phoneTabScreen}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="ptab-push"
+            aria-controls="ppanel-push"
+            aria-selected="false"
+            tabindex="-1"
+            data-ptab="push"
+          >
+            {t.phoneTabPush}
+          </button>
         </div>
 
         <div class="phone-panels">
-          <div role="tabpanel" aria-labelledby="ptab-sim" data-ppanel="sim" data-sim-dark="false" data-sim-rot="false">
+          <div id="ppanel-sim" role="tabpanel" aria-labelledby="ptab-sim" data-ppanel="sim" data-sim-dark="false" data-sim-rot="false">
             <div class="sim-meta">
               <span>{t.phoneSimTitle}</span>
               <span class="live-dot">{t.phoneSimHost}</span>
@@ -39,8 +68,8 @@ const { t } = Astro.props;
                   <circle cx="116" cy="24" r="4.5" fill="currentColor" />
                 </svg>
               </div>
-              <div class="sim-metric"><span>Harbor Point</span><b>2.4 m</b></div>
-              <div class="sim-metric"><span>Offline cache</span><b class="ok">7d</b></div>
+              <div class="sim-metric"><span>{t.phoneSimLocation}</span><b>2.4 m</b></div>
+              <div class="sim-metric"><span>{t.phoneSimCache}</span><b class="ok">7d</b></div>
             </div>
             <div class="sim-controls">
               <button type="button" class="ctrl-chip" data-sim-action="theme" aria-pressed="false">{t.phoneCtrlTheme}</button>
@@ -51,7 +80,7 @@ const { t } = Astro.props;
             </div>
           </div>
 
-          <div role="tabpanel" aria-labelledby="ptab-screen" data-ppanel="screen" hidden>
+          <div id="ppanel-screen" role="tabpanel" aria-labelledby="ptab-screen" data-ppanel="screen" hidden>
             <div class="sim-meta">
               <span>MacBook · macOS</span>
               <span class="live-dot">LAN</span>
@@ -63,7 +92,7 @@ const { t } = Astro.props;
                   <path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2" stroke-linecap="round" />
                   <path d="M9 9v2M15 9v2M12 9v4h-1M9 15.5c.8.8 2 1.2 3 1.2s2.2-.4 3-1.2" stroke-linecap="round" />
                 </svg>
-                <p data-unlock-label data-locked-text={t.phoneUnlockPill} data-unlocked-text={t.phoneUnlockDone}>
+                <p role="status" data-unlock-label data-locked-text={t.phoneUnlockPill} data-unlocked-text={t.phoneUnlockDone}>
                   {t.phoneUnlockPill}
                 </p>
                 <button type="button" class="unlock-btn" data-unlock-trigger aria-pressed="false">Face ID</button>
@@ -71,7 +100,7 @@ const { t } = Astro.props;
             </div>
           </div>
 
-          <div role="tabpanel" aria-labelledby="ptab-push" data-ppanel="push" hidden>
+          <div id="ppanel-push" role="tabpanel" aria-labelledby="ptab-push" data-ppanel="push" hidden>
             <div class="sim-meta">
               <span>{t.push}</span>
               <span class="live-dot">E2EE</span>
@@ -79,16 +108,17 @@ const { t } = Astro.props;
             <div class="push-banner">
               <div class="push-top">
                 <strong>{t.phonePushTitle}</strong>
-                <span>now</span>
+                <span>{t.phonePushNow}</span>
               </div>
               <p><Inline text={t.phonePushBody} /></p>
               <div class="push-btns">
-                <span class="p-btn main">{t.phonePushAllow}</span>
-                <span class="p-btn">{t.deny}</span>
+                <button type="button" class="p-btn main" data-push-action="allow" aria-pressed="false">{t.phonePushAllow}</button>
+                <button type="button" class="p-btn" data-push-action="deny" aria-pressed="false">{t.deny}</button>
               </div>
+              <p class="push-status" role="status" data-push-status data-allowed-text={t.mergeAllowed} data-denied-text={t.mergeDenied}></p>
             </div>
             <div class="rex-mini">
-              <div class="rex-top"><span>Rex · Attic server</span><span>Tailscale</span></div>
+              <div class="rex-top"><span>Rex · {t.server}</span><span>Tailscale</span></div>
               <code>$ systemctl status icebowd</code>
               <code class="ok">active (running)</code>
             </div>
@@ -163,6 +193,7 @@ const { t } = Astro.props;
       0 24px 54px -22px rgb(0 0 0 / 0.18),
       0 2px 6px rgb(0 0 0 / 0.04);
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.85rem;
   }
   .phone-top-bar {
@@ -220,10 +251,12 @@ const { t } = Astro.props;
   .phone-panels {
     min-height: 19.5rem;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
   .phone-panels > [role="tabpanel"] {
     grid-area: 1 / 1;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.7rem;
     align-content: start;
   }
@@ -242,30 +275,44 @@ const { t } = Astro.props;
     padding: 0.12rem 0.48rem;
     border-radius: 999px;
     font-size: 0.68rem;
+    white-space: nowrap;
   }
 
+  /* Simulator screen uses explicit light/dark palettes so the Light/Dark toggle is obvious in either host theme. */
   .sim-screen {
-    background: var(--surface);
-    border: 1px solid var(--line);
+    background: #f6f5f0;
+    color: #151918;
+    border: 1px solid #dfddd4;
     border-radius: 16px;
     padding: 0.9rem;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.6rem;
-    transition: background-color 0.2s, color 0.2s, transform 0.2s;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
   }
+  .sim-screen .sim-chart { color: #1a6b5f; }
+  .sim-screen .sim-metric {
+    background: #ffffff;
+    border: 1px solid #dfddd4;
+    color: #555d5a;
+  }
+  .sim-screen .sim-metric b { color: #151918; }
+
   [data-sim-dark="true"] .sim-screen {
     background: #141918;
     color: #eef1ef;
     border-color: #2c3533;
   }
-  [data-sim-dark="true"] .sim-metric {
+  [data-sim-dark="true"] .sim-screen .sim-chart { color: #4fc5b1; }
+  [data-sim-dark="true"] .sim-screen .sim-metric {
     background: #1d2423;
     border-color: #2c3533;
     color: #a8b4b0;
   }
-  [data-sim-dark="true"] .sim-metric b { color: #eef1ef; }
+  [data-sim-dark="true"] .sim-screen .sim-metric b { color: #eef1ef; }
+
   [data-sim-rot="true"] .sim-screen {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: center;
   }
   [data-sim-rot="true"] .sim-app-bar { grid-column: 1 / -1; }
@@ -274,15 +321,15 @@ const { t } = Astro.props;
     display: flex; justify-content: space-between; align-items: center;
     font: 600 0.8rem/1.2 var(--display);
   }
-  .sim-chart { color: var(--accent); }
   .sim-chart svg { width: 100%; height: auto; }
   .sim-metric {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 0.78rem; color: var(--soft);
-    background: var(--raised); border: 1px solid var(--line);
+    display: flex; justify-content: space-between; align-items: center; gap: 0.4rem;
+    min-width: 0;
+    font-size: 0.78rem;
     border-radius: 9px; padding: 0.42rem 0.65rem;
   }
-  .sim-metric b { font-family: var(--mono); color: var(--ink); }
+  .sim-metric span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sim-metric b { font-family: var(--mono); flex: none; }
   .ok { color: light-dark(#1a7f37, #4ac26b) !important; }
 
   .sim-controls {
@@ -331,6 +378,11 @@ const { t } = Astro.props;
     text-align: center;
     gap: 0.65rem;
     color: var(--accent);
+    transition: border-color 0.2s, background-color 0.2s;
+  }
+  .mac-lock-state[data-unlock-state="unlocked"] {
+    border-color: var(--accent-border);
+    background: color-mix(in srgb, var(--accent-soft) 45%, var(--raised));
   }
   .mac-lock-state p { font-size: 0.84375rem; font-weight: 560; color: var(--ink); }
   .unlock-btn {
@@ -358,7 +410,7 @@ const { t } = Astro.props;
     gap: 0.5rem;
   }
   .push-top {
-    display: flex; justify-content: space-between; align-items: center;
+    display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;
     font-size: 0.78rem;
   }
   .push-top strong { color: var(--asks-ink); }
@@ -371,13 +423,28 @@ const { t } = Astro.props;
     border-radius: 5px;
     font-size: 0.84em;
   }
-  .push-btns { display: flex; gap: 0.45rem; }
+  .push-btns { display: flex; flex-wrap: wrap; gap: 0.45rem; }
   .p-btn {
+    min-block-size: 2rem;
     font: 540 0.78rem/1.2 var(--text);
     padding: 0.32rem 0.78rem; border-radius: 999px;
     background: var(--raised); border: 1px solid var(--line-strong); color: var(--ink);
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
   }
+  .p-btn:hover { border-color: var(--soft); }
   .p-btn.main { background: var(--primary); color: var(--primary-ink); border-color: transparent; }
+  .p-btn.main:hover { background: var(--primary-hover); }
+  .p-btn[aria-pressed="true"] {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  .push-status {
+    min-height: 1.15em;
+    font: 520 0.75rem/1.3 var(--mono);
+    color: var(--asks-ink);
+  }
+  .push-status:empty { display: none; }
 
   .rex-mini {
     background: var(--raised-subtle);
@@ -389,12 +456,12 @@ const { t } = Astro.props;
     font: 450 0.75rem/1.4 var(--mono);
   }
   .rex-top {
-    display: flex; justify-content: space-between;
+    display: flex; justify-content: space-between; gap: 0.5rem;
     font-size: 0.7rem; color: var(--muted);
   }
 
   @media (max-width: 60rem) {
-    .phone-grid { grid-template-columns: 1fr; }
+    .phone-grid { grid-template-columns: minmax(0, 1fr); }
     .phone-device { order: 2; }
   }
 </style>

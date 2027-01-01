@@ -18,7 +18,7 @@ import Shot from "../components/Shot.astro";
 import TeamBoard from "../components/TeamBoard.astro";
 import Base from "../layouts/Base.astro";
 import { catalogs, type Locale } from "../lib/i18n";
-import { HAS_PHONE_BETA, REPOSITORY } from "../lib/site";
+import { PHONE_BETA_STATE, REPOSITORY } from "../lib/site";
 
 export function getStaticPaths() {
   return [undefined, ...Object.keys(catalogs)].map((lang) => ({ params: { lang } }));
@@ -26,6 +26,18 @@ export function getStaticPaths() {
 
 const lang = Astro.params.lang as Locale | undefined;
 const t = catalogs[lang ?? "en"];
+const announcementText = {
+  both: t.announcement,
+  ios: t.announcementIos,
+  android: t.announcementAndroid,
+  none: t.announcementSoon,
+}[PHONE_BETA_STATE];
+const betasText = {
+  both: t.betas,
+  ios: t.betasIos,
+  android: t.betasAndroid,
+  none: t.betasSoon,
+}[PHONE_BETA_STATE];
 
 const agents = [
   "Claude Code",
@@ -67,7 +79,7 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
           <span class="pulse" aria-hidden="true"></span>
           <span class="ver">Icebow 0.1</span>
           <span class="sep" aria-hidden="true">·</span>
-          <span class="soft">{HAS_PHONE_BETA ? t.announcement : t.announcementSoon}</span>
+          <span class="soft">{announcementText}</span>
           <span class="arrow" aria-hidden="true">→</span>
         </a>
         <h1>{t.heading}</h1>
@@ -78,7 +90,7 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
           <span aria-hidden="true">·</span>
           <span>{t.local}</span>
           <span aria-hidden="true">·</span>
-          <a href="/download#phones">{HAS_PHONE_BETA ? t.betas : t.betasSoon}</a>
+          <a href="/download#phones">{betasText}</a>
         </p>
       </div>
 
@@ -89,6 +101,7 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
               type="button"
               role="tab"
               id="tab-changes"
+              aria-controls="panel-changes"
               aria-selected="true"
               data-tab="changes"
             >
@@ -99,6 +112,7 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
               type="button"
               role="tab"
               id="tab-approval"
+              aria-controls="panel-approval"
               aria-selected="false"
               tabindex="-1"
               data-tab="approval"
@@ -110,6 +124,7 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
               type="button"
               role="tab"
               id="tab-team"
+              aria-controls="panel-team"
               aria-selected="false"
               tabindex="-1"
               data-tab="team"
@@ -121,6 +136,7 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
               type="button"
               role="tab"
               id="tab-phone"
+              aria-controls="panel-phone"
               aria-selected="false"
               tabindex="-1"
               data-tab="phone"
@@ -140,6 +156,7 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
               aria-labelledby="tab-changes"
               data-panel="changes"
               data-visible="true"
+              tabindex="0"
               class="window"
             >
               <Shot
@@ -442,7 +459,7 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
 
       <article class="bento-card">
         <div class="mini mini-personal" aria-hidden="true">
-          <div class="mini-bar"><span>{t.personalFonts}</span><span class="live-tag">7 lang</span></div>
+          <div class="mini-bar"><span>{t.personalFonts}</span><span class="live-tag">{t.personalLangs}</span></div>
           <div class="font-swatches">
             <span>Aa</span>
             <span>字</span>
@@ -572,10 +589,16 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
       linear-gradient(black, black) no-clip subtract,
       linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
       linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
-    animation: reveal-fade-start linear both, hide-fade-end linear both;
-    animation-timeline: scroll(self inline);
-    animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
     transition: --fade-start 0.2s, --fade-end 0.2s;
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .tabs {
+        animation: reveal-fade-start linear both, hide-fade-end linear both;
+        animation-timeline: scroll(self inline);
+        animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+      }
+    }
   }
   .tabs::-webkit-scrollbar { display: none; }
   .tabs.more-start { --fade-start: var(--fade-size); }

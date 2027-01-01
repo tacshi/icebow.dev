@@ -2,16 +2,19 @@
 import Base from "../layouts/Base.astro";
 import {
   ANDROID_BETA,
-  HAS_PHONE_BETA,
   LINUX_HOST_INSTALL,
+  PHONE_BETA_STATE,
   RELEASES,
   REPOSITORY,
   TESTFLIGHT,
 } from "../lib/site";
 
-const pageDescription = HAS_PHONE_BETA
-  ? "Download Icebow for Mac, Windows, and headless Linux hosts, open sessions in a browser, or join the phone betas."
-  : "Download Icebow for Mac, Windows, and headless Linux hosts, open sessions in a browser, and track the upcoming iOS and Android betas.";
+const pageDescription = {
+  both: "Download Icebow for Mac, Windows, and headless Linux hosts, open a host in a browser, or join the iPhone, iPad, and Android betas.",
+  ios: "Download Icebow for Mac, Windows, and headless Linux hosts, open a host in a browser, join the iOS beta in TestFlight, and track the upcoming Android beta.",
+  android: "Download Icebow for Mac, Windows, and headless Linux hosts, open a host in a browser, download the Android beta APK, and track the upcoming TestFlight beta.",
+  none: "Download Icebow for Mac, Windows, and headless Linux hosts, open a host in a browser, and track the upcoming iOS and Android betas.",
+}[PHONE_BETA_STATE];
 ---
 
 <Base title="Download Icebow" description={pageDescription}>
@@ -70,8 +73,8 @@ const pageDescription = HAS_PHONE_BETA
           </span>
         </div>
         <p class="soft">
-          Runs <code>icebowd</code> on a server or workstation without a screen. Pair it from your Mac, Windows PC,
-          phone, or the browser app to run agents and Rex terminals there.
+          Runs <code>icebowd</code> on a server or workstation without a screen. Pair it from your Mac, Windows PC, or
+          phone—or open it in a browser—to run agents and persistent terminals there.
         </p>
       </section>
     </div>
@@ -85,13 +88,16 @@ const pageDescription = HAS_PHONE_BETA
     <section id="browser" class="sub">
       <div class="info-card">
         <span class="eyebrow">Browser app</span>
-        <h2>Open any paired host in a browser</h2>
+        <h2>Open a host in a browser</h2>
         <p class="soft">
-          Nothing to install. Open any paired Mac, Windows, or Linux host's sessions directly in a modern browser over
-          the same end-to-end encrypted connection—ideal for Linux desktops, Chromebooks, or any computer you borrow.
+          Nothing to install on the client. Browser access is off by default; turn it on for a host with
+          <code>icebowd web on</code> to serve that host's sessions on <code>127.0.0.1:4720</code>—reached locally, over
+          an SSH port forward, or behind your own HTTPS reverse proxy or <code>tailscale serve</code>.
         </p>
         <p class="soft">
-          Generate a browser link from your host with <code>icebowd web</code> or in <strong>Settings → Devices</strong>.
+          Run <code>icebowd web</code> on that host to print a one-time link, or enter an 8-digit pairing code from
+          <strong>Settings → Devices</strong> when you visit its URL. See
+          <a href={`${REPOSITORY}/blob/main/docs/self-hosting.md#icebow-in-a-browser`}>Icebow in a browser</a>.
         </p>
       </div>
     </section>
@@ -99,9 +105,18 @@ const pageDescription = HAS_PHONE_BETA
     <section id="phones" class="sub">
       <h2>Phones and tablets</h2>
       <p class="soft intro">
-        {HAS_PHONE_BETA
-          ? <>The phone apps are in beta. They show and drive the sessions, simulators, and screens on your computers, so set up Icebow on one first, then pair them in <strong>Settings → Devices</strong>.</>
-          : <>The iPhone, iPad, and Android apps are opening for beta soon. They show and drive the sessions, simulators, and screens on your computers once you pair them in <strong>Settings → Devices</strong>.</>}
+        {PHONE_BETA_STATE === "both" && (
+          <>The iPhone, iPad, and Android apps are in beta. They show and drive the sessions, simulators, and screens on your computers, so set up Icebow on one first, then pair them in <strong>Settings → Devices</strong>.</>
+        )}
+        {PHONE_BETA_STATE === "ios" && (
+          <>The iPhone and iPad app is in TestFlight beta, and the Android beta opens soon. They show and drive the sessions, simulators, and screens on your computers once you pair them in <strong>Settings → Devices</strong>.</>
+        )}
+        {PHONE_BETA_STATE === "android" && (
+          <>The Android beta is available now, and the iPhone and iPad TestFlight beta opens soon. They show and drive the sessions, simulators, and screens on your computers once you pair them in <strong>Settings → Devices</strong>.</>
+        )}
+        {PHONE_BETA_STATE === "none" && (
+          <>The iPhone, iPad, and Android apps are opening for beta soon. They show and drive the sessions, simulators, and screens on your computers once you pair them in <strong>Settings → Devices</strong>.</>
+        )}
       </p>
       <dl>
         <div>
@@ -251,6 +266,7 @@ const pageDescription = HAS_PHONE_BETA
     gap: 0.85rem;
   }
   .info-card h2 { margin-top: 0.1rem; }
+  .info-card a { color: var(--accent); text-decoration-color: var(--accent-border); }
 
   .after { max-width: 48rem; margin-top: 2rem; }
   .after a, .intro a, dd a { color: var(--accent); text-decoration-color: var(--accent-border); }

@@ -10,5 +10,15 @@ export const TESTFLIGHT: string | undefined = undefined;
 /** Whether the latest release has the Android beta's file. */
 export const ANDROID_BETA = false;
 
+/** Current mobile beta availability, used to keep the home page and /download in sync. */
+export const PHONE_BETA_STATE: "both" | "ios" | "android" | "none" =
+  TESTFLIGHT && ANDROID_BETA
+    ? "both"
+    : TESTFLIGHT
+      ? "ios"
+      : ANDROID_BETA
+        ? "android"
+        : "none";
+
 /** True once at least one phone beta is open for downloads. */
-export const HAS_PHONE_BETA = Boolean(TESTFLIGHT || ANDROID_BETA);
+export const HAS_PHONE_BETA = PHONE_BETA_STATE !== "none";

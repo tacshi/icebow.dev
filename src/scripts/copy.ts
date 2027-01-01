@@ -1,19 +1,26 @@
 /**
  * Accessible copy button using Invoker Commands (`command="--copy"` + `commandfor`)
- * with a clean click fallback for browsers without CommandEvent.
+ * with a clean click fallback and synchronous textarea/execCommand fallback.
  */
+export {};
+
 const timers = new WeakMap<HTMLElement, number>();
+const rafIds = new WeakMap<HTMLElement, number>();
 let lastMessage = "";
 
 function report(button: HTMLElement, ok: boolean) {
   const tip = button.nextElementSibling as HTMLElement | null;
-  const prev = timers.get(button);
-  if (prev) clearTimeout(prev);
+  const prevTimer = timers.get(button);
+  if (prevTimer !== undefined) clearTimeout(prevTimer);
+  const prevFrame = rafIds.get(button);
+  if (prevFrame !== undefined) cancelAnimationFrame(prevFrame);
 
   button.removeAttribute("data-copied");
   button.removeAttribute("data-failed");
 
-  let message = ok ? (button.dataset.copiedLabel ?? "Copied") : (button.dataset.failedLabel ?? "Copy failed");
+  let message = ok
+    ? (button.dataset.copiedLabel ?? "Copied")
+    : (button.dataset.failedLabel ?? "Copy failed");
   if (message === lastMessage) message += "\u00A0";
   lastMessage = message;
 
@@ -21,13 +28,16 @@ function report(button: HTMLElement, ok: boolean) {
   void button.offsetWidth;
   button.setAttribute(ok ? "data-copied" : "data-failed", "");
 
-  requestAnimationFrame(() => {
+  const rafId = requestAnimationFrame(() => {
+    rafIds.delete(button);
     if (tip) tip.textContent = message;
   });
+  rafIds.set(button, rafId);
 
   timers.set(
     button,
     window.setTimeout(() => {
+      timers.delete(button);
       button.removeAttribute("data-copied");
       button.removeAttribute("data-failed");
       if (tip) tip.textContent = "";
@@ -35,16 +45,42 @@ function report(button: HTMLElement, ok: boolean) {
   );
 }
 
+interface LegacyClipboardDoc {
+  execCommand?: (commandId: string) => boolean;
+}
+
+function legacyCopy(text: string): boolean {
+  const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const field = document.createElement("textarea");
+  field.value = text;
+  field.setAttribute("readonly", "");
+  field.style.cssText = "position:fixed;inset-block-start:0;opacity:0;pointer-events:none";
+  document.body.append(field);
+  field.select();
+  try {
+    return (document as unknown as LegacyClipboardDoc).execCommand?.("copy") ?? false;
+  } catch {
+    return false;
+  } finally {
+    field.remove();
+    previousFocus?.focus({ preventScroll: true });
+  }
+}
+
 async function copyTarget(button: HTMLElement, target: HTMLElement) {
   const text = target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
     ? target.value
-    : target.innerText.trim();
+    : (target.textContent ?? "").trim();
   if (!text) return;
   try {
-    await navigator.clipboard.writeText(text);
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else if (!legacyCopy(text)) {
+      throw new Error("Copy failed");
+    }
     report(button, true);
   } catch {
-    report(button, false);
+    report(button, legacyCopy(text));
   }
 }
 
@@ -53,7 +89,7 @@ interface CommandEventLike extends Event {
   source?: HTMLElement | null;
 }
 
-if ("CommandEvent" in window) {
+if ("commandForElement" in HTMLButtonElement.prototype) {
   document.addEventListener(
     "command",
     (event) => {
