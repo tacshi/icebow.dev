@@ -53,6 +53,19 @@ if (root) {
     });
   }
 
+  const tccBox = root.querySelector<HTMLElement>("[data-tcc-state]");
+  const tccBtn = root.querySelector<HTMLButtonElement>("[data-tcc-allow]");
+  const tccStatus = root.querySelector<HTMLElement>("[data-tcc-status]");
+  if (tccBtn && tccStatus) {
+    tccBtn.addEventListener("click", () => {
+      const approved = tccBtn.getAttribute("aria-pressed") === "true";
+      const next = !approved;
+      tccBtn.setAttribute("aria-pressed", String(next));
+      if (tccBox) tccBox.dataset.tccState = next ? "approved" : "prompt";
+      tccStatus.textContent = next ? (tccBtn.dataset.doneText ?? "") : "";
+    });
+  }
+
   const unlockState = root.querySelector<HTMLElement>("[data-unlock-state]");
   const unlockBtn = root.querySelector<HTMLButtonElement>("[data-unlock-trigger]");
   const unlockLabel = root.querySelector<HTMLElement>("[data-unlock-label]");

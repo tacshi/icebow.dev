@@ -1,5 +1,6 @@
 ---
 import type { Messages } from "../lib/i18n";
+import AnimatedShot from "./AnimatedShot.astro";
 import Inline from "./Inline.astro";
 
 interface Props { t: Messages }
@@ -105,6 +106,16 @@ const items = [
         </div>
       </div>
     </div>
+
+    <AnimatedShot
+      light="/demos/light-move.webp"
+      dark="/demos/dark-move.webp"
+      posterLight="/demos/light-move-poster.webp"
+      posterDark="/demos/dark-move-poster.webp"
+      alt={t.moveDemoAlt}
+      pauseLabel={t.demoPause}
+      playLabel={t.demoPlay}
+    />
 
     <div class="move-carries">
       <span class="carries-label">{t.moveCarriesLabel}</span>

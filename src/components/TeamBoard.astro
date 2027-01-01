@@ -1,5 +1,6 @@
 ---
 import type { Messages } from "../lib/i18n";
+import AnimatedShot from "./AnimatedShot.astro";
 import Inline from "./Inline.astro";
 
 interface Props { t: Messages }
@@ -24,60 +25,15 @@ const { t } = Astro.props;
       <span class="board-branch">tidepool · feat/offline</span>
     </div>
 
-    <div class="board-cols" aria-hidden="true">
-      <div class="b-col">
-        <div class="b-col-head"><span>{t.colTodo}</span><b>1</b></div>
-        <div class="b-task">
-          <div class="b-task-top"><code>#4</code><span class="dep-pill">{t.depAfterTwo}</span></div>
-          <strong>{t.taskDocs}</strong>
-          <div class="b-task-meta">
-            <span>w-9c5x1r</span>
-            <span class="model-pill">Claude · Sonnet</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="b-col">
-        <div class="b-col-head"><span>{t.colDoing}</span><b>1</b></div>
-        <div class="b-task active">
-          <div class="b-task-top"><code>#2</code><span class="dep-pill">{t.depAfter}</span></div>
-          <strong>{t.taskSync}</strong>
-          <div class="b-task-meta">
-            <span>w-8tgh8e</span>
-            <span class="model-pill run">Codex · High</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="b-col">
-        <div class="b-col-head"><span>{t.colReview}</span><b>1</b></div>
-        <div class="b-task review">
-          <div class="b-task-top"><code>#3</code><span class="dep-pill">PR #48</span></div>
-          <strong>{t.taskTests}</strong>
-          <div class="b-task-meta">
-            <span>w-2n7qap</span>
-            <span class="model-pill ask">agy · High</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="b-col">
-        <div class="b-col-head"><span>{t.colDone}</span><b>1</b></div>
-        <div class="b-task done">
-          <div class="b-task-top"><code>#1</code><span class="ok-mark">✓</span></div>
-          <strong>{t.taskSchema}</strong>
-          <div class="b-task-meta">
-            <span>w-4k9m2x</span>
-            <span class="model-pill">Claude · Opus</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="board-feed" aria-hidden="true">
-      <span class="mention-inline">@w-8tgh8e</span>
-      <p><Inline text={t.boardPost} /></p>
-    </div>
+    <AnimatedShot
+      light="/demos/light-team.webp"
+      dark="/demos/dark-team.webp"
+      posterLight="/demos/light-team-poster.webp"
+      posterDark="/demos/dark-team-poster.webp"
+      alt={t.teamDemoAlt}
+      pauseLabel={t.demoPause}
+      playLabel={t.demoPlay}
+    />
 
     <div class="board-foot">
       <h3>{t.boards}</h3>

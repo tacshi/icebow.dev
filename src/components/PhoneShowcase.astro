@@ -1,5 +1,6 @@
 ---
 import type { Messages } from "../lib/i18n";
+import AnimatedShot from "./AnimatedShot.astro";
 import Inline from "./Inline.astro";
 
 interface Props { t: Messages }
@@ -8,7 +9,7 @@ const { t } = Astro.props;
 
 <section class="wrap phone-section">
   <div class="phone-grid">
-    <div class="phone-device" data-phone-demo data-mode="sim">
+    <div class="phone-device" data-phone-demo data-mode="mobile">
       <div class="phone-shell">
         <div class="phone-top-bar" aria-hidden="true">
           <span class="time">9:41</span>
@@ -20,12 +21,12 @@ const { t } = Astro.props;
           <button
             type="button"
             role="tab"
-            id="ptab-sim"
-            aria-controls="ppanel-sim"
+            id="ptab-mobile"
+            aria-controls="ppanel-mobile"
             aria-selected="true"
-            data-ptab="sim"
+            data-ptab="mobile"
           >
-            {t.phoneTabSim}
+            {t.phoneTabMobile}
           </button>
           <button
             type="button"
@@ -41,6 +42,17 @@ const { t } = Astro.props;
           <button
             type="button"
             role="tab"
+            id="ptab-sim"
+            aria-controls="ppanel-sim"
+            aria-selected="false"
+            tabindex="-1"
+            data-ptab="sim"
+          >
+            {t.phoneTabSim}
+          </button>
+          <button
+            type="button"
+            role="tab"
             id="ptab-push"
             aria-controls="ppanel-push"
             aria-selected="false"
@@ -52,7 +64,22 @@ const { t } = Astro.props;
         </div>
 
         <div class="phone-panels">
-          <div id="ppanel-sim" role="tabpanel" aria-labelledby="ptab-sim" data-ppanel="sim" data-sim-dark="false" data-sim-rot="false">
+          <div id="ppanel-mobile" role="tabpanel" aria-labelledby="ptab-mobile" data-ppanel="mobile">
+            <AnimatedShot
+              light="/demos/light-mobile.webp"
+              dark="/demos/dark-mobile.webp"
+              posterLight="/demos/light-mobile-poster.webp"
+              posterDark="/demos/dark-mobile-poster.webp"
+              alt={t.mobileDemoAlt}
+              pauseLabel={t.demoPause}
+              playLabel={t.demoPlay}
+              width={420}
+              height={914}
+              class="mobile-shot-frame"
+            />
+          </div>
+
+          <div id="ppanel-sim" role="tabpanel" aria-labelledby="ptab-sim" data-ppanel="sim" data-sim-dark="false" data-sim-rot="false" hidden>
             <div class="sim-meta">
               <span>{t.phoneSimTitle}</span>
               <span class="live-dot">{t.phoneSimHost}</span>
@@ -85,17 +112,31 @@ const { t } = Astro.props;
               <span>MacBook · macOS</span>
               <span class="live-dot">LAN</span>
             </div>
+            <p class="no-remote-note">{t.phoneNoRemoteApp}</p>
             <div class="mac-frame">
               <div class="mac-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-              <div class="mac-lock-state" data-unlock-state="locked">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                  <path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2" stroke-linecap="round" />
-                  <path d="M9 9v2M15 9v2M12 9v4h-1M9 15.5c.8.8 2 1.2 3 1.2s2.2-.4 3-1.2" stroke-linecap="round" />
-                </svg>
+              <div class="tcc-dialog" data-tcc-state="prompt">
+                <strong class="tcc-title">{t.phoneTccTitle}</strong>
+                <p class="tcc-body">{t.phoneTccBody}</p>
+                <div class="tcc-actions">
+                  <button
+                    type="button"
+                    class="unlock-btn"
+                    data-tcc-allow
+                    aria-pressed="false"
+                    data-allow-text={t.phoneTccAllow}
+                    data-done-text={t.phoneTccDone}
+                  >
+                    {t.phoneTccAllow}
+                  </button>
+                </div>
+                <p class="tcc-status" role="status" data-tcc-status></p>
+              </div>
+              <div class="mac-lock-state compact" data-unlock-state="locked">
                 <p role="status" data-unlock-label data-locked-text={t.phoneUnlockPill} data-unlocked-text={t.phoneUnlockDone}>
                   {t.phoneUnlockPill}
                 </p>
-                <button type="button" class="unlock-btn" data-unlock-trigger aria-pressed="false">Face ID</button>
+                <button type="button" class="ctrl-chip" data-unlock-trigger aria-pressed="false">Face ID</button>
               </div>
             </div>
           </div>
@@ -356,6 +397,46 @@ const { t } = Astro.props;
     border-color: var(--line);
     color: var(--soft);
     display: inline-flex; align-items: center;
+  }
+
+  .mobile-shot-frame {
+    border-radius: 22px;
+    max-height: 29.5rem;
+  }
+  .mobile-shot-frame :global(img) {
+    max-height: 29.5rem;
+    object-fit: cover;
+    object-position: top;
+  }
+  .no-remote-note {
+    font: 520 0.72rem/1.3 var(--mono);
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    border-radius: 9px;
+    padding: 0.35rem 0.6rem;
+  }
+  .tcc-dialog {
+    background: var(--raised);
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    padding: 0.85rem 0.9rem;
+    display: grid;
+    gap: 0.45rem;
+    text-align: center;
+  }
+  .tcc-dialog[data-tcc-state="approved"] {
+    border-color: var(--accent-border);
+    background: color-mix(in srgb, var(--accent-soft) 45%, var(--raised));
+  }
+  .tcc-title { font-size: 0.82rem; font-weight: 650; color: var(--ink); }
+  .tcc-body { font-size: 0.78rem; color: var(--soft); line-height: 1.4; }
+  .tcc-actions { display: flex; justify-content: center; margin-top: 0.15rem; }
+  .tcc-status { font: 540 0.72rem/1.3 var(--mono); color: var(--accent); min-height: 1em; }
+  .tcc-status:empty { display: none; }
+  .mac-lock-state.compact {
+    padding: 0.75rem 0.8rem;
+    gap: 0.45rem;
   }
 
   .mac-frame {

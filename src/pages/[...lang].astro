@@ -1,14 +1,22 @@
 ---
 import approvalDark from "../assets/shots/dark-approval.webp";
+import canvasDark from "../assets/shots/dark-canvas.webp";
 import changesDark from "../assets/shots/dark-changes.webp";
 import overviewDark from "../assets/shots/dark-glance.webp";
+import mobileDark from "../assets/shots/dark-mobile.webp";
+import teamDark from "../assets/shots/dark-team.webp";
+import tunnelDark from "../assets/shots/dark-tunnel.webp";
 import approvalLight from "../assets/shots/light-approval.webp";
+import canvasLight from "../assets/shots/light-canvas.webp";
 import changesLight from "../assets/shots/light-changes.webp";
 import overviewLight from "../assets/shots/light-glance.webp";
+import mobileLight from "../assets/shots/light-mobile.webp";
+import teamLight from "../assets/shots/light-team.webp";
+import tunnelLight from "../assets/shots/light-tunnel.webp";
+import AnimatedShot from "../components/AnimatedShot.astro";
 import Approval from "../components/Approval.astro";
 import Devices from "../components/Devices.astro";
 import Downloads from "../components/Downloads.astro";
-import HeroPreview from "../components/HeroPreview.astro";
 import Inline from "../components/Inline.astro";
 import Mascot from "../components/Mascot.astro";
 import MoveSession from "../components/MoveSession.astro";
@@ -135,6 +143,30 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
             <button
               type="button"
               role="tab"
+              id="tab-canvas"
+              aria-controls="panel-canvas"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="canvas"
+            >
+              <span class="dot dot-run" aria-hidden="true"></span>
+              <span>{t.canvasView}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="tab-tunnel"
+              aria-controls="panel-tunnel"
+              aria-selected="false"
+              tabindex="-1"
+              data-tab="tunnel"
+            >
+              <span class="dot dot-team" aria-hidden="true"></span>
+              <span>{t.tunnelView}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
               id="tab-phone"
               aria-controls="panel-phone"
               aria-selected="false"
@@ -142,7 +174,7 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
               data-tab="phone"
             >
               <span class="dot dot-phone" aria-hidden="true"></span>
-              <span>{t.phoneView}</span>
+              <span>{t.mobileView}</span>
             </button>
           </div>
           <div class="agent"><Mascot id="hero" class="figure" /></div>
@@ -193,9 +225,51 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
               data-visible="false"
               aria-hidden="true"
               inert
-              class="window preview-window"
+              class="window"
             >
-              <HeroPreview kind="team" t={t} />
+              <Shot
+                light={teamLight}
+                dark={teamDark}
+                priority="low"
+                sizes="(min-width: 78rem) 72rem, 94vw"
+                alt={t.teamViewAlt}
+              />
+            </div>
+            <div
+              id="panel-canvas"
+              role="tabpanel"
+              aria-labelledby="tab-canvas"
+              data-panel="canvas"
+              data-visible="false"
+              aria-hidden="true"
+              inert
+              class="window"
+            >
+              <Shot
+                light={canvasLight}
+                dark={canvasDark}
+                priority="low"
+                sizes="(min-width: 78rem) 72rem, 94vw"
+                alt={t.canvasAlt}
+              />
+            </div>
+            <div
+              id="panel-tunnel"
+              role="tabpanel"
+              aria-labelledby="tab-tunnel"
+              data-panel="tunnel"
+              data-visible="false"
+              aria-hidden="true"
+              inert
+              class="window"
+            >
+              <Shot
+                light={tunnelLight}
+                dark={tunnelDark}
+                priority="low"
+                sizes="(min-width: 78rem) 72rem, 94vw"
+                alt={t.tunnelAlt}
+              />
             </div>
             <div
               id="panel-phone"
@@ -205,9 +279,15 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
               data-visible="false"
               aria-hidden="true"
               inert
-              class="window preview-window"
+              class="window"
             >
-              <HeroPreview kind="phone" t={t} />
+              <Shot
+                light={mobileLight}
+                dark={mobileDark}
+                priority="low"
+                sizes="(min-width: 78rem) 72rem, 94vw"
+                alt={t.mobileAlt}
+              />
             </div>
           </div>
         </div>
@@ -362,6 +442,18 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
         <h2>{t.toolsTitle}</h2>
       </div>
       <p class="soft">{t.toolsBody}</p>
+    </div>
+
+    <div class="stage-reel">
+      <AnimatedShot
+        light="/demos/light-stage.webp"
+        dark="/demos/dark-stage.webp"
+        posterLight="/demos/light-stage-poster.webp"
+        posterDark="/demos/dark-stage-poster.webp"
+        alt={t.stageDemoAlt}
+        pauseLabel={t.demoPause}
+        playLabel={t.demoPlay}
+      />
     </div>
 
     <div class="bento">
@@ -1044,6 +1136,12 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
     color: var(--accent);
   }
 
+  .stage-reel {
+    margin-bottom: 1.4rem;
+    box-shadow: 0 18px 46px -22px rgb(0 0 0 / 0.16);
+    border-radius: var(--radius-md);
+  }
+
   /* Local-First Closing Card */
   .yours-card {
     --primary: #eef1ef;
@@ -1133,6 +1231,7 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
 </style>
 
 <script>
+  import "../scripts/demos.ts";
   import "../scripts/mascot.ts";
   import "../scripts/showcase.ts";
 </script>
