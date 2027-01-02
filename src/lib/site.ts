@@ -5,10 +5,10 @@ export const LINUX_HOST_INSTALL =
   "curl -fsSL https://raw.githubusercontent.com/tacshi/Icebow/main/scripts/install-host.sh | sh";
 
 /** The public TestFlight link, once Apple has approved the beta. */
-export const TESTFLIGHT: string | undefined = undefined;
+export const TESTFLIGHT: string | undefined = "https://testflight.apple.com/join/g338B9SD";
 
 /** Whether the latest release has the Android beta's file. */
-export const ANDROID_BETA = false;
+export const ANDROID_BETA = true;
 
 /** Current mobile beta availability, used to keep the home page and /download in sync. */
 export const PHONE_BETA_STATE: "both" | "ios" | "android" | "none" =
