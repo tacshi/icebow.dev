@@ -33,6 +33,7 @@ const { t } = Astro.props;
       alt={t.teamDemoAlt}
       pauseLabel={t.demoPause}
       playLabel={t.demoPlay}
+      class="closeup"
     />
 
     <div class="board-foot">
@@ -42,27 +43,6 @@ const { t } = Astro.props;
   </div>
 
   <div class="team-grid">
-    <article class="team-card">
-      <div class="team-demo" aria-hidden="true">
-        <div class="demo-head">
-          <div class="demo-tags">
-            <span class="mention-tag">@codex</span>
-            <span class="btw-tag">/btw</span>
-          </div>
-          <span class="demo-meta">{t.sideChat}</span>
-        </div>
-        <p class="demo-ask"><Inline text={t.reviewAsk} /></p>
-        <div class="demo-reply">
-          <span class="reply-bar"></span>
-          <p><Inline text={t.reviewReply} /></p>
-        </div>
-      </div>
-      <h3>{t.opinion}</h3>
-      <p class="soft">
-        <Inline text={t.opinionBody} />
-      </p>
-    </article>
-
     <article class="team-card">
       <div class="team-demo" aria-hidden="true">
         <div class="demo-head">
@@ -92,11 +72,33 @@ const { t } = Astro.props;
         <Inline text={t.teammatesBody} />
       </p>
     </article>
+
+    <article class="team-card">
+      <div class="team-demo" aria-hidden="true">
+        <div class="demo-head">
+          <div class="demo-tags">
+            <span class="mention-tag">@codex</span>
+            <span class="btw-tag">/btw</span>
+          </div>
+          <span class="demo-meta">{t.sideChat}</span>
+        </div>
+        <p class="demo-ask"><Inline text={t.reviewAsk} /></p>
+        <div class="demo-reply">
+          <span class="reply-bar"></span>
+          <p><Inline text={t.reviewReply} /></p>
+        </div>
+      </div>
+      <h3>{t.opinion}</h3>
+      <p class="soft">
+        <Inline text={t.opinionBody} />
+      </p>
+    </article>
   </div>
 </section>
 
 <style>
   .board-shell {
+    --zoom: 2.65; --focus: 1;
     background: var(--raised);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
@@ -244,7 +246,7 @@ const { t } = Astro.props;
     border-radius: var(--radius-lg);
     padding: clamp(1.25rem, 3vw, 1.85rem);
     display: grid;
-    grid-template-rows: auto auto 1fr;
+    grid-template: auto auto 1fr / minmax(0, 1fr);
     gap: 0.65rem;
   }
   .team-card > p { font-size: 0.96875rem; }
@@ -325,9 +327,14 @@ const { t } = Astro.props;
 
   @media (max-width: 60rem) {
     .board-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .board-foot, .team-grid { grid-template-columns: 1fr; }
+    .board-foot, .team-grid { grid-template-columns: minmax(0, 1fr); }
   }
   @media (max-width: 34rem) {
     .board-cols { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 26rem) {
+    .member { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 0.55rem; }
+    .member b { grid-area: 1 / 2; }
+    .member span { grid-column: 1 / -1; }
   }
 </style>

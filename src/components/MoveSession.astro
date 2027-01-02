@@ -115,6 +115,7 @@ const items = [
       alt={t.moveDemoAlt}
       pauseLabel={t.demoPause}
       playLabel={t.demoPlay}
+      class="closeup"
     />
 
     <div class="move-carries">
@@ -137,6 +138,7 @@ const items = [
 
 <style>
   .move-card {
+    --zoom: 2.4; --focus: 0.37; --edge: end;
     margin: 0;
     background: var(--raised);
     border: 1px solid var(--line);
@@ -301,6 +303,23 @@ const items = [
     .move-stage { grid-template-columns: minmax(0, 1fr); }
     .move-svg { display: none; }
     .transfer-lane { padding-block: 0.2rem; }
+    .move-stage { gap: 0.6rem; }
+    .host-box {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.1rem 0.75rem;
+      padding: 0.85rem;
+    }
+    .host-top { display: contents; }
+    .host-icon, .host-badge { grid-row: 1 / 3; }
+    .host-name { grid-area: 1 / 2; }
+    .host-meta { grid-area: 2 / 2; }
+    .session-pill { grid-column: 1 / -1; }
+    .parcel-chip { border-radius: 1rem; }
+    .parcel-chip code { white-space: normal; text-align: center; }
+  }
+  @media (max-width: 22rem) {
+    .host-badge { grid-area: 3 / 2; justify-self: start; margin-top: 0.35rem; }
   }
 </style>
 

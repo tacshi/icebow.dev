@@ -133,7 +133,7 @@ const [first] = requests;
   .answers { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.15rem; }
   .answers[hidden], button[hidden] { display: none; }
   button {
-    min-height: 2.35rem; padding: 0.42rem 1rem;
+    min-height: max(2.35rem, var(--touch)); padding: 0.42rem 1rem;
     border-radius: 999px;
     border: 1px solid var(--line-strong);
     background: var(--raised);
@@ -165,6 +165,11 @@ const [first] = requests;
     border-color: var(--accent-border);
   }
   .next-btn:hover { border-color: var(--accent); }
+
+  @media (max-width: 40rem) {
+    .card pre { align-items: baseline; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .card { min-height: 16.5rem; }
+  }
 </style>
 
 <script>

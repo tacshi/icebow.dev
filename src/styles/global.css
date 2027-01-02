@@ -46,10 +46,17 @@
   --text: "Geist Variable", system-ui, -apple-system, sans-serif;
   --mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --page-width: 74rem;
-  --gutter: clamp(1.15rem, 4vw, 2.75rem);
+  /* Never less than what a phone's notch takes when it lies on its side. */
+  --gutter: max(clamp(1.15rem, 4vw, 2.75rem), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+  /* The least height of anything to press: nothing extra for a mouse, a fingertip on a touch screen. */
+  --touch: 0px;
   --radius-sm: 10px;
   --radius-md: 16px;
   --radius-lg: 22px;
+}
+
+@media (pointer: coarse) {
+  :root { --touch: 2.75rem; }
 }
 
 * { box-sizing: border-box; margin: 0; }
@@ -147,6 +154,64 @@ code, kbd { font-family: var(--mono); font-size: 0.88em; }
   background: var(--raised-subtle);
   color: var(--ink);
   border-color: var(--soft);
+}
+
+/* Looks its own size, and still takes a fingertip just above or below it. */
+.reach { position: relative; }
+.reach::after {
+  content: "";
+  position: absolute;
+  inset: calc((100% - max(100%, var(--touch))) / 2) 0;
+}
+
+/* One row of tabs that scrolls when it is too wide, and fades at an edge with more beyond it. */
+.tab-scroller {
+  --fade-size: 2rem;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: inline proximity;
+  scroll-padding-inline: var(--fade-size);
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
+  transition: --fade-start 0.2s, --fade-end 0.2s;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .tab-scroller {
+      animation: reveal-fade-start linear both, hide-fade-end linear both;
+      animation-timeline: scroll(self inline);
+      animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+    }
+  }
+}
+.tab-scroller::-webkit-scrollbar { display: none; }
+.tab-scroller > [role="tab"] { scroll-snap-align: start; }
+.tab-scroller.more-start { --fade-start: var(--fade-size); }
+.tab-scroller.more-end { --fade-end: var(--fade-size); }
+@keyframes reveal-fade-start { to { --fade-start: var(--fade-size); } }
+@keyframes hide-fade-end { from { --fade-end: var(--fade-size); } }
+
+/*
+  A whole desktop window is too small to read on a phone, so there its picture fills the frame with one part.
+  --zoom: how many frames wide the picture is. --focus: the part across, from 0 (left) to 1 (right).
+  --edge: the end of the picture that is kept, when it is also too tall.
+*/
+@media (max-width: 34rem) {
+  .closeup {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    align-items: var(--edge, start);
+    aspect-ratio: 7 / 8;
+    overflow: hidden;
+  }
+  .closeup img {
+    width: calc(100% * var(--zoom));
+    max-width: none;
+    margin-inline-start: calc(-100% * (var(--zoom) - 1) * var(--focus));
+  }
 }
 
 .prose { max-width: 44rem; }

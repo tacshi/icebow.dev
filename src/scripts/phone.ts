@@ -1,4 +1,6 @@
 /** Interactive controls for the "From your phone" showcase: tabs, simulator toggles, Face ID, and push approvals. */
+import { fadeEdges, revealTab } from "./tab-scroller";
+
 const root = document.querySelector<HTMLElement>("[data-phone-demo]");
 
 if (root) {
@@ -17,8 +19,12 @@ if (root) {
     for (const panel of panels) {
       panel.hidden = panel.dataset.ppanel !== id;
     }
+    revealTab(next);
     if (focus) next.focus();
   };
+
+  const tablist = root.querySelector<HTMLElement>("[role='tablist']");
+  if (tablist) fadeEdges(tablist);
 
   for (const tab of tabs) {
     tab.addEventListener("click", () => selectTab(tab));

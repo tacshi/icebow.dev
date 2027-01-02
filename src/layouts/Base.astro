@@ -48,7 +48,7 @@ const links = [
     <header class="top">
       <div class="wrap bar">
         <div class="brand">
-          <a class="home" href={home} aria-label="Icebow">
+          <a class="home reach" href={home} aria-label="Icebow">
             <span class="badge"><Mark size={22} /></span>
             <span class="word">Icebow</span>
           </a>
@@ -59,7 +59,7 @@ const links = [
             <a class="nav-link" href={href} aria-current={href === path ? "page" : undefined}>{label}</a>
           ))}
           {hero && <LanguagePicker lang={lang} />}
-          <a class="nav-cta" href="/download" aria-current={path === "/download" ? "page" : undefined}>{t.download}</a>
+          <a class="nav-cta reach" href="/download" aria-current={path === "/download" ? "page" : undefined}>{t.download}</a>
         </nav>
       </div>
     </header>
@@ -67,7 +67,7 @@ const links = [
     <footer>
       <div class="wrap foot">
         <div class="foot-brand">
-          <a class="home" href={home} aria-label="Icebow">
+          <a class="home reach" href={home} aria-label="Icebow">
             <span class="badge"><Mark size={20} /></span>
             <span class="word">Icebow</span>
           </a>
@@ -196,5 +196,9 @@ const links = [
   }
   @media (max-width: 24rem) {
     .home .word { display: none; }
+  }
+  @media (pointer: coarse) {
+    .foot-cols nav { gap: 0; }
+    .foot-cols a { display: inline-flex; align-items: center; min-block-size: var(--touch); min-inline-size: var(--touch); }
   }
 </style>
