@@ -25,7 +25,7 @@ const t = catalogs[lang ?? "en"];
 <style>
   details { position: relative; }
   summary {
-    display: grid; place-items: center; width: 2.25rem; height: 2.25rem;
+    display: grid; place-items: center; width: max(2.25rem, var(--touch)); height: max(2.25rem, var(--touch));
     color: var(--soft); cursor: pointer; border-radius: 50%; list-style: none;
   }
   summary::-webkit-details-marker { display: none; }
@@ -36,7 +36,8 @@ const t = catalogs[lang ?? "en"];
     padding: 0.35rem; box-shadow: 0 8px 28px rgb(0 0 0 / 0.12);
   }
   a {
-    display: block; padding: 0.55rem 0.75rem; border-radius: 0.5rem;
+    display: flex; align-items: center; min-block-size: var(--touch);
+    padding: 0.55rem 0.75rem; border-radius: 0.5rem;
     color: var(--ink); font-size: 0.9375rem; text-decoration: none;
   }
   summary:hover, a:hover { background: var(--surface); }

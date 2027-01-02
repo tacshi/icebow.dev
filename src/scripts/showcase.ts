@@ -1,4 +1,6 @@
 /** Switches between live workspace views in the hero showcase with pre-decoded bitmaps, zero CLS, and full keyboard nav. */
+import { fadeEdges, revealTab } from "./tab-scroller";
+
 const showcase = document.querySelector<HTMLElement>("[data-showcase]");
 if (showcase) {
   const tablist = showcase.querySelector<HTMLElement>("[role='tablist']");
@@ -24,14 +26,6 @@ if (showcase) {
 
   let token = 0;
 
-  const scrollTabIntoView = (tab: HTMLButtonElement) => {
-    tab.scrollIntoView({
-      block: "nearest",
-      inline: "nearest",
-      ...({ container: "nearest" } as ScrollIntoViewOptions),
-    });
-  };
-
   const commit = (id: string, next: HTMLButtonElement, focus: boolean) => {
     showcase.dataset.active = id;
     for (const tab of tabs) {
@@ -51,7 +45,7 @@ if (showcase) {
         panel.removeAttribute("tabindex");
       }
     }
-    scrollTabIntoView(next);
+    revealTab(next);
     if (focus) next.focus();
   };
 
@@ -71,10 +65,12 @@ if (showcase) {
       tab.setAttribute("aria-selected", String(selected));
       tab.tabIndex = selected ? 0 : -1;
     }
-    scrollTabIntoView(next);
+    revealTab(next);
     if (focus) next.focus();
 
     if (img && !img.complete) {
+      // A lazy picture in a hidden panel never loads by itself, and decode() would wait for it forever.
+      img.loading = "eager";
       img
         .decode()
         .catch(() => {})
@@ -108,32 +104,5 @@ if (showcase) {
     });
   }
 
-  // Scroll-fade fallback for browsers without CSS scroll-driven animations, or when reduced motion disables animations.
-  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  if (tablist && tabs.length > 1) {
-    let fadeObserver: IntersectionObserver | undefined;
-    const syncFadeFallback = () => {
-      const needsFallback = !CSS.supports("animation-timeline", "scroll()") || reducedMotion.matches;
-      if (needsFallback && !fadeObserver) {
-        const first = tabs[0]!;
-        const last = tabs[tabs.length - 1]!;
-        fadeObserver = new IntersectionObserver(
-          (entries) => {
-            for (const { target, intersectionRatio } of entries) {
-              tablist.classList.toggle(target === first ? "more-start" : "more-end", intersectionRatio < 1);
-            }
-          },
-          { root: tablist, threshold: 1, rootMargin: "1px" },
-        );
-        fadeObserver.observe(first);
-        fadeObserver.observe(last);
-      } else if (!needsFallback && fadeObserver) {
-        fadeObserver.disconnect();
-        fadeObserver = undefined;
-        tablist.classList.remove("more-start", "more-end");
-      }
-    };
-    syncFadeFallback();
-    reducedMotion.addEventListener("change", syncFadeFallback);
-  }
+  if (tablist) fadeEdges(tablist);
 }

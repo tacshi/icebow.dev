@@ -17,7 +17,7 @@ const { t } = Astro.props;
           <span class="signal">5G</span>
         </div>
 
-        <div class="phone-tabs" role="tablist" aria-label={t.phoneLabel}>
+        <div class="phone-tabs tab-scroller" role="tablist" aria-label={t.phoneLabel}>
           <button
             type="button"
             role="tab"
@@ -183,6 +183,10 @@ const { t } = Astro.props;
           <p class="soft">{t.phoneUnlockCapBody}</p>
         </div>
         <div class="cap-item">
+          <h3>{t.phoneOtaCapTitle}</h3>
+          <p class="soft">{t.phoneOtaCapBody}</p>
+        </div>
+        <div class="cap-item">
           <h3>{t.phonePushCapTitle}</h3>
           <p class="soft">{t.phonePushCapBody}</p>
         </div>
@@ -252,19 +256,15 @@ const { t } = Astro.props;
   }
 
   .phone-tabs {
-    display: flex;
     gap: 0.25rem;
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 999px;
     padding: 0.22rem;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
-  .phone-tabs::-webkit-scrollbar { display: none; }
   .phone-tabs button {
     flex: 1 0 auto;
-    min-block-size: 2rem;
+    min-block-size: max(2rem, var(--touch));
     padding: 0.28rem 0.65rem;
     border-radius: 999px;
     border: 1px solid transparent;
@@ -377,7 +377,7 @@ const { t } = Astro.props;
     display: flex; flex-wrap: wrap; gap: 0.35rem;
   }
   .ctrl-chip {
-    min-block-size: 1.9rem;
+    min-block-size: max(1.9rem, var(--touch));
     padding: 0.24rem 0.58rem;
     border-radius: 999px;
     border: 1px solid var(--line-strong);
@@ -467,7 +467,7 @@ const { t } = Astro.props;
   }
   .mac-lock-state p { font-size: 0.84375rem; font-weight: 560; color: var(--ink); }
   .unlock-btn {
-    min-block-size: 2.2rem;
+    min-block-size: max(2.2rem, var(--touch));
     padding: 0.35rem 1rem;
     border-radius: 999px;
     border: 1px solid var(--accent-border);
@@ -506,7 +506,7 @@ const { t } = Astro.props;
   }
   .push-btns { display: flex; flex-wrap: wrap; gap: 0.45rem; }
   .p-btn {
-    min-block-size: 2rem;
+    min-block-size: max(2rem, var(--touch));
     font: 540 0.78rem/1.2 var(--text);
     padding: 0.32rem 0.78rem; border-radius: 999px;
     background: var(--raised); border: 1px solid var(--line-strong); color: var(--ink);

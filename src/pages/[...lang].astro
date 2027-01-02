@@ -70,6 +70,19 @@ const agents = [
   "Devin",
 ];
 
+// On a phone the picture is a close-up, wider than the screen. See .closeup.
+const heroSizes = "(max-width: 34rem) 150vw, (min-width: 78rem) 72rem, 94vw";
+
+// The hero's views, the strongest first: the page opens on the first one.
+const views = [
+  { id: "team", label: t.teamView, dot: "dot-team", light: teamLight, dark: teamDark, alt: t.teamViewAlt },
+  { id: "phone", label: t.mobileView, dot: "dot-phone", light: mobileLight, dark: mobileDark, alt: t.mobileAlt },
+  { id: "canvas", label: t.canvasView, dot: "dot-run", light: canvasLight, dark: canvasDark, alt: t.canvasAlt },
+  { id: "tunnel", label: t.tunnelView, dot: "dot-team", light: tunnelLight, dark: tunnelDark, alt: t.tunnelAlt },
+  { id: "approval", label: t.approval, dot: "dot-ask", light: approvalLight, dark: approvalDark, alt: t.approvalAlt },
+  { id: "changes", label: t.session, dot: "dot-run", light: changesLight, dark: changesDark, alt: t.changesAlt },
+];
+
 const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket", "Azure DevOps"];
 ---
 
@@ -83,7 +96,7 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
     <div class="hero-glow" aria-hidden="true"></div>
     <div class="wrap">
       <div class="hero-copy">
-        <a class="announce" href="/changelog">
+        <a class="announce reach" href="/changelog">
           <span class="pulse" aria-hidden="true"></span>
           <span class="ver">Icebow 0.1</span>
           <span class="sep" aria-hidden="true">·</span>
@@ -98,197 +111,55 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
           <span aria-hidden="true">·</span>
           <span>{t.local}</span>
           <span aria-hidden="true">·</span>
-          <a href="/download#phones">{betasText}</a>
+          <a class="reach" href="/download#phones">{betasText}</a>
         </p>
       </div>
 
-      <div class="showcase" data-showcase data-active="changes">
+      <div class="showcase" data-showcase data-active={views[0]?.id}>
         <div class="stage-top">
-          <div class="tabs" role="tablist" aria-label={t.views}>
-            <button
-              type="button"
-              role="tab"
-              id="tab-changes"
-              aria-controls="panel-changes"
-              aria-selected="true"
-              data-tab="changes"
-            >
-              <span class="dot dot-run" aria-hidden="true"></span>
-              <span>{t.session}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="tab-approval"
-              aria-controls="panel-approval"
-              aria-selected="false"
-              tabindex="-1"
-              data-tab="approval"
-            >
-              <span class="dot dot-ask" aria-hidden="true"></span>
-              <span>{t.approval}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="tab-team"
-              aria-controls="panel-team"
-              aria-selected="false"
-              tabindex="-1"
-              data-tab="team"
-            >
-              <span class="dot dot-team" aria-hidden="true"></span>
-              <span>{t.teamView}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="tab-canvas"
-              aria-controls="panel-canvas"
-              aria-selected="false"
-              tabindex="-1"
-              data-tab="canvas"
-            >
-              <span class="dot dot-run" aria-hidden="true"></span>
-              <span>{t.canvasView}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="tab-tunnel"
-              aria-controls="panel-tunnel"
-              aria-selected="false"
-              tabindex="-1"
-              data-tab="tunnel"
-            >
-              <span class="dot dot-team" aria-hidden="true"></span>
-              <span>{t.tunnelView}</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="tab-phone"
-              aria-controls="panel-phone"
-              aria-selected="false"
-              tabindex="-1"
-              data-tab="phone"
-            >
-              <span class="dot dot-phone" aria-hidden="true"></span>
-              <span>{t.mobileView}</span>
-            </button>
+          <div class="tabs tab-scroller" role="tablist" aria-label={t.views}>
+            {views.map(({ id, label, dot }, i) => (
+              <button
+                type="button"
+                role="tab"
+                id={`tab-${id}`}
+                aria-controls={`panel-${id}`}
+                aria-selected={i === 0 ? "true" : "false"}
+                tabindex={i === 0 ? undefined : "-1"}
+                data-tab={id}
+              >
+                <span class:list={["dot", dot]} aria-hidden="true"></span>
+                <span>{label}</span>
+              </button>
+            ))}
           </div>
           <div class="agent"><Mascot id="hero" class="figure" /></div>
         </div>
 
         <div class="window-bezel">
           <div class="window-stack">
-            <div
-              id="panel-changes"
-              role="tabpanel"
-              aria-labelledby="tab-changes"
-              data-panel="changes"
-              data-visible="true"
-              tabindex="0"
-              class="window"
-            >
-              <Shot
-                light={changesLight}
-                dark={changesDark}
-                priority="high"
-                sizes="(min-width: 78rem) 72rem, 94vw"
-                alt={t.changesAlt}
-              />
-            </div>
-            <div
-              id="panel-approval"
-              role="tabpanel"
-              aria-labelledby="tab-approval"
-              data-panel="approval"
-              data-visible="false"
-              aria-hidden="true"
-              inert
-              class="window"
-            >
-              <Shot
-                light={approvalLight}
-                dark={approvalDark}
-                priority="low"
-                sizes="(min-width: 78rem) 72rem, 94vw"
-                alt={t.approvalAlt}
-              />
-            </div>
-            <div
-              id="panel-team"
-              role="tabpanel"
-              aria-labelledby="tab-team"
-              data-panel="team"
-              data-visible="false"
-              aria-hidden="true"
-              inert
-              class="window"
-            >
-              <Shot
-                light={teamLight}
-                dark={teamDark}
-                priority="low"
-                sizes="(min-width: 78rem) 72rem, 94vw"
-                alt={t.teamViewAlt}
-              />
-            </div>
-            <div
-              id="panel-canvas"
-              role="tabpanel"
-              aria-labelledby="tab-canvas"
-              data-panel="canvas"
-              data-visible="false"
-              aria-hidden="true"
-              inert
-              class="window"
-            >
-              <Shot
-                light={canvasLight}
-                dark={canvasDark}
-                priority="low"
-                sizes="(min-width: 78rem) 72rem, 94vw"
-                alt={t.canvasAlt}
-              />
-            </div>
-            <div
-              id="panel-tunnel"
-              role="tabpanel"
-              aria-labelledby="tab-tunnel"
-              data-panel="tunnel"
-              data-visible="false"
-              aria-hidden="true"
-              inert
-              class="window"
-            >
-              <Shot
-                light={tunnelLight}
-                dark={tunnelDark}
-                priority="low"
-                sizes="(min-width: 78rem) 72rem, 94vw"
-                alt={t.tunnelAlt}
-              />
-            </div>
-            <div
-              id="panel-phone"
-              role="tabpanel"
-              aria-labelledby="tab-phone"
-              data-panel="phone"
-              data-visible="false"
-              aria-hidden="true"
-              inert
-              class="window"
-            >
-              <Shot
-                light={mobileLight}
-                dark={mobileDark}
-                priority="low"
-                sizes="(min-width: 78rem) 72rem, 94vw"
-                alt={t.mobileAlt}
-              />
-            </div>
+            {views.map(({ id, light, dark, alt }, i) => (
+              <div
+                id={`panel-${id}`}
+                role="tabpanel"
+                aria-labelledby={`tab-${id}`}
+                data-panel={id}
+                data-visible={i === 0 ? "true" : "false"}
+                aria-hidden={i === 0 ? undefined : "true"}
+                inert={i !== 0}
+                tabindex={i === 0 ? "0" : undefined}
+                class="window"
+              >
+                <Shot
+                  light={light}
+                  dark={dark}
+                  priority={i === 0 ? "high" : "low"}
+                  sizes={heroSizes}
+                  class="closeup"
+                  alt={alt}
+                />
+              </div>
+            ))}
           </div>
         </div>
       </div>
@@ -315,7 +186,7 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
           </li>
         ))}
         <li class="agent-chip acp">
-          <a href="https://agentclientprotocol.com">{t.anyAgent}</a>
+          <a class="reach" href="https://agentclientprotocol.com">{t.anyAgent}</a>
         </li>
       </ul>
 
@@ -339,6 +210,170 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
           </span>
         </div>
       </div>
+    </div>
+  </section>
+
+  <TeamBoard t={t} />
+
+  <section class="wrap devices">
+    <div class="devices-head">
+      <span class="eyebrow">{t.paired}</span>
+      <h2>{t.devicesTitle}</h2>
+      <p class="soft">{t.devicesBody}</p>
+    </div>
+    <Devices t={t} />
+    <div class="columns">
+      <div class="col-card">
+        <h3>{t.pair}</h3>
+        <p class="soft">{t.pairBody}</p>
+      </div>
+      <div class="col-card">
+        <h3>{t.hardware}</h3>
+        <p class="soft">{t.hardwareBody}</p>
+      </div>
+      <div class="col-card">
+        <h3>{t.background}</h3>
+        <p class="soft">{t.backgroundBody}</p>
+      </div>
+      <div class="col-card">
+        <h3>{t.direct}</h3>
+        <p class="soft">{t.directBody}</p>
+      </div>
+    </div>
+  </section>
+
+  <MoveSession t={t} />
+
+  <PhoneShowcase t={t} />
+
+  <section class="wrap beside">
+    <div class="section-split">
+      <div>
+        <span class="eyebrow">{t.tools}</span>
+        <h2 id="tools-title">{t.toolsTitle}</h2>
+      </div>
+      <p class="soft">{t.toolsBody}</p>
+    </div>
+
+    <div class="stage-reel">
+      <AnimatedShot
+        light="/demos/light-stage.webp"
+        dark="/demos/dark-stage.webp"
+        posterLight="/demos/light-stage-poster.webp"
+        posterDark="/demos/dark-stage-poster.webp"
+        alt={t.stageDemoAlt}
+        pauseLabel={t.demoPause}
+        playLabel={t.demoPlay}
+        class="closeup"
+      />
+    </div>
+
+    <div class="bento" role="region" aria-labelledby="tools-title" tabindex="0">
+      <article class="bento-card">
+        <div class="mini mini-canvas" aria-hidden="true">
+          <div class="mini-bar"><span>{t.interactive}</span><span class="live-tag">{t.publish}</span></div>
+          <div class="canvas-nodes">
+            <span>{t.plan}</span>
+            <i class="join"></i>
+            <span>{t.chart}</span>
+            <i class="join"></i>
+            <span class="hi">{t.prototype}</span>
+          </div>
+        </div>
+        <h3>{t.canvas}</h3>
+        <p class="soft">{t.canvasBody}</p>
+      </article>
+
+      <article class="bento-card">
+        <div class="mini mini-preview" aria-hidden="true">
+          <div class="url-pill"><span class="dot dot-run"></span><span>localhost:4321</span><span class="inspect">{t.tunnel}</span></div>
+          <div class="preview-mock">
+            <div class="mock-h"></div>
+            <div class="mock-row"><span></span><span></span></div>
+          </div>
+        </div>
+        <h3>{t.preview}</h3>
+        <p class="soft"><Inline text={t.previewBody} /></p>
+      </article>
+
+      <article class="bento-card">
+        <div class="mini mini-pr" aria-hidden="true">
+          <div class="mini-bar"><span>PR #48 · PR Watch</span><span class="watch-tag">{t.watch}</span></div>
+          <div class="mini-tags">
+            {forges.map((forge) => <span>{forge}</span>)}
+          </div>
+        </div>
+        <h3>{t.pull}</h3>
+        <p class="soft">{t.pullBody}</p>
+      </article>
+
+      <article class="bento-card">
+        <div class="mini mini-sched" aria-hidden="true">
+          <div class="mini-bar"><span>{t.schedCron}</span><span class="live-tag">{t.schedBadge}</span></div>
+          <div class="sched-row">
+            <span class="dot dot-run"></span>
+            <span>{t.schedCheck}</span>
+          </div>
+        </div>
+        <h3>{t.schedules}</h3>
+        <p class="soft">{t.schedulesBody}</p>
+      </article>
+
+      <article class="bento-card">
+        <div class="mini mini-diff" aria-hidden="true">
+          <div class="mini-bar"><span>src/cache.js</span><span class="stat"><b class="plus">+13</b> <b class="minus">−4</b></span></div>
+          <div class="line del">− return kept.get(key);</div>
+          <div class="line add">+ return kept ?? refresh();</div>
+          <div class="comment-chip">{t.comment}</div>
+        </div>
+        <h3>{t.changes}</h3>
+        <p class="soft">{t.changesBody}</p>
+      </article>
+
+      <article class="bento-card">
+        <div class="mini mini-term" aria-hidden="true">
+          <div class="mini-bar"><span>zsh · w-f2chqy</span><span class="live-tag">{t.persistent}</span></div>
+          <code><span class="dim">$</span> npm test</code>
+          <code class="pass">{t.passed}</code>
+        </div>
+        <h3>{t.terminals}</h3>
+        <p class="soft">{t.terminalsBody}</p>
+      </article>
+
+      <article class="bento-card">
+        <div class="mini mini-search" aria-hidden="true">
+          <div class="search-pill">
+            <span class="dim">⌕</span>
+            <span>{t.searchQuery}</span>
+          </div>
+          <div class="search-hit">{t.searchHit}</div>
+        </div>
+        <h3>{t.search}</h3>
+        <p class="soft">{t.searchBody}</p>
+      </article>
+
+      <article class="bento-card">
+        <div class="mini mini-ask" aria-hidden="true">
+          <div class="ask-bubble">{t.askSettingsPrompt}</div>
+          <div class="ask-confirm"><span class="pass">✓</span> {t.askSettingsReply}</div>
+        </div>
+        <h3>{t.askSettings}</h3>
+        <p class="soft">{t.askSettingsBody}</p>
+      </article>
+
+      <article class="bento-card">
+        <div class="mini mini-personal" aria-hidden="true">
+          <div class="mini-bar"><span>{t.personalFonts}</span><span class="live-tag">{t.personalLangs}</span></div>
+          <div class="font-swatches">
+            <span>Aa</span>
+            <span>字</span>
+            <code>{"{}"}</code>
+            <span class="bg-swatch">{t.personalBg}</span>
+          </div>
+        </div>
+        <h3>{t.personal}</h3>
+        <p class="soft">{t.personalBody}</p>
+      </article>
     </div>
   </section>
 
@@ -377,8 +412,6 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
     </div>
   </section>
 
-  <TeamBoard t={t} />
-
   <section class="wrap asks">
     <div class="asks-copy">
       <span class="eyebrow">{t.guardian}</span>
@@ -402,167 +435,6 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
       </dl>
     </div>
     <Approval t={t} />
-  </section>
-
-  <section class="wrap devices">
-    <div class="devices-head">
-      <span class="eyebrow">{t.paired}</span>
-      <h2>{t.devicesTitle}</h2>
-      <p class="soft">{t.devicesBody}</p>
-    </div>
-    <Devices t={t} />
-    <div class="columns">
-      <div class="col-card">
-        <h3>{t.pair}</h3>
-        <p class="soft">{t.pairBody}</p>
-      </div>
-      <div class="col-card">
-        <h3>{t.hardware}</h3>
-        <p class="soft">{t.hardwareBody}</p>
-      </div>
-      <div class="col-card">
-        <h3>{t.background}</h3>
-        <p class="soft">{t.backgroundBody}</p>
-      </div>
-      <div class="col-card">
-        <h3>{t.direct}</h3>
-        <p class="soft">{t.directBody}</p>
-      </div>
-    </div>
-  </section>
-
-  <MoveSession t={t} />
-
-  <PhoneShowcase t={t} />
-
-  <section class="wrap beside">
-    <div class="section-split">
-      <div>
-        <span class="eyebrow">{t.tools}</span>
-        <h2>{t.toolsTitle}</h2>
-      </div>
-      <p class="soft">{t.toolsBody}</p>
-    </div>
-
-    <div class="stage-reel">
-      <AnimatedShot
-        light="/demos/light-stage.webp"
-        dark="/demos/dark-stage.webp"
-        posterLight="/demos/light-stage-poster.webp"
-        posterDark="/demos/dark-stage-poster.webp"
-        alt={t.stageDemoAlt}
-        pauseLabel={t.demoPause}
-        playLabel={t.demoPlay}
-      />
-    </div>
-
-    <div class="bento">
-      <article class="bento-card">
-        <div class="mini mini-diff" aria-hidden="true">
-          <div class="mini-bar"><span>src/cache.js</span><span class="stat"><b class="plus">+13</b> <b class="minus">−4</b></span></div>
-          <div class="line del">− return kept.get(key);</div>
-          <div class="line add">+ return kept ?? refresh();</div>
-          <div class="comment-chip">{t.comment}</div>
-        </div>
-        <h3>{t.changes}</h3>
-        <p class="soft">{t.changesBody}</p>
-      </article>
-
-      <article class="bento-card">
-        <div class="mini mini-term" aria-hidden="true">
-          <div class="mini-bar"><span>zsh · w-f2chqy</span><span class="live-tag">{t.persistent}</span></div>
-          <code><span class="dim">$</span> npm test</code>
-          <code class="pass">{t.passed}</code>
-        </div>
-        <h3>{t.terminals}</h3>
-        <p class="soft">{t.terminalsBody}</p>
-      </article>
-
-      <article class="bento-card">
-        <div class="mini mini-preview" aria-hidden="true">
-          <div class="url-pill"><span class="dot dot-run"></span><span>localhost:4321</span><span class="inspect">{t.tunnel}</span></div>
-          <div class="preview-mock">
-            <div class="mock-h"></div>
-            <div class="mock-row"><span></span><span></span></div>
-          </div>
-        </div>
-        <h3>{t.preview}</h3>
-        <p class="soft"><Inline text={t.previewBody} /></p>
-      </article>
-
-      <article class="bento-card">
-        <div class="mini mini-canvas" aria-hidden="true">
-          <div class="mini-bar"><span>{t.interactive}</span><span class="live-tag">{t.publish}</span></div>
-          <div class="canvas-nodes">
-            <span>{t.plan}</span>
-            <i class="join"></i>
-            <span>{t.chart}</span>
-            <i class="join"></i>
-            <span class="hi">{t.prototype}</span>
-          </div>
-        </div>
-        <h3>{t.canvas}</h3>
-        <p class="soft">{t.canvasBody}</p>
-      </article>
-
-      <article class="bento-card">
-        <div class="mini mini-pr" aria-hidden="true">
-          <div class="mini-bar"><span>PR #48 · PR Watch</span><span class="watch-tag">{t.watch}</span></div>
-          <div class="mini-tags">
-            {forges.map((forge) => <span>{forge}</span>)}
-          </div>
-        </div>
-        <h3>{t.pull}</h3>
-        <p class="soft">{t.pullBody}</p>
-      </article>
-
-      <article class="bento-card">
-        <div class="mini mini-sched" aria-hidden="true">
-          <div class="mini-bar"><span>{t.schedCron}</span><span class="live-tag">{t.schedBadge}</span></div>
-          <div class="sched-row">
-            <span class="dot dot-run"></span>
-            <span>{t.schedCheck}</span>
-          </div>
-        </div>
-        <h3>{t.schedules}</h3>
-        <p class="soft">{t.schedulesBody}</p>
-      </article>
-
-      <article class="bento-card">
-        <div class="mini mini-search" aria-hidden="true">
-          <div class="search-pill">
-            <span class="dim">⌕</span>
-            <span>{t.searchQuery}</span>
-          </div>
-          <div class="search-hit">{t.searchHit}</div>
-        </div>
-        <h3>{t.search}</h3>
-        <p class="soft">{t.searchBody}</p>
-      </article>
-
-      <article class="bento-card">
-        <div class="mini mini-ask" aria-hidden="true">
-          <div class="ask-bubble">{t.askSettingsPrompt}</div>
-          <div class="ask-confirm"><span class="pass">✓</span> {t.askSettingsReply}</div>
-        </div>
-        <h3>{t.askSettings}</h3>
-        <p class="soft">{t.askSettingsBody}</p>
-      </article>
-
-      <article class="bento-card">
-        <div class="mini mini-personal" aria-hidden="true">
-          <div class="mini-bar"><span>{t.personalFonts}</span><span class="live-tag">{t.personalLangs}</span></div>
-          <div class="font-swatches">
-            <span>Aa</span>
-            <span>字</span>
-            <code>{"{}"}</code>
-            <span class="bg-swatch">{t.personalBg}</span>
-          </div>
-        </div>
-        <h3>{t.personal}</h3>
-        <p class="soft">{t.personalBody}</p>
-      </article>
-    </div>
   </section>
 
   <PluginsShowcase t={t} />
@@ -663,47 +535,19 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
     padding-inline: clamp(0.25rem, 1.5vw, 1.25rem);
   }
   .tabs {
-    --fade-size: 2rem;
-    display: flex;
-    flex-wrap: nowrap;
     gap: 0.3rem;
     max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-    scroll-snap-type: inline proximity;
-    scroll-padding-inline: var(--fade-size);
     background: var(--surface);
     border: 1px solid var(--line);
     padding: 0.25rem;
     border-radius: 999px;
     margin-bottom: 0.85rem;
-    mask:
-      linear-gradient(black, black) no-clip subtract,
-      linear-gradient(to right, black, transparent) 0 0 / var(--fade-start) 100% no-repeat no-clip,
-      linear-gradient(to right, transparent, black) 100% 0 / var(--fade-end) 100% no-repeat no-clip;
-    transition: --fade-start 0.2s, --fade-end 0.2s;
   }
-  @supports (animation-timeline: scroll()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .tabs {
-        animation: reveal-fade-start linear both, hide-fade-end linear both;
-        animation-timeline: scroll(self inline);
-        animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
-      }
-    }
-  }
-  .tabs::-webkit-scrollbar { display: none; }
-  .tabs.more-start { --fade-start: var(--fade-size); }
-  .tabs.more-end { --fade-end: var(--fade-size); }
-  @keyframes reveal-fade-start { to { --fade-start: var(--fade-size); } }
-  @keyframes hide-fade-end { from { --fade-end: var(--fade-size); } }
-
   .tabs button {
     flex: none;
-    scroll-snap-align: start;
     position: relative;
     display: inline-flex; align-items: center; gap: 0.45rem;
-    min-block-size: 2.15rem;
+    min-block-size: max(2.15rem, var(--touch));
     padding: 0.38rem 0.85rem;
     border-radius: 999px;
     border: 1px solid transparent;
@@ -783,6 +627,11 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
     inset: 0;
     overflow: auto;
   }
+  [data-panel="changes"] { --zoom: 2.7; --focus: 1; }
+  [data-panel="approval"] { --zoom: 2.05; --focus: 0.7; }
+  [data-panel="team"] { --zoom: 2.45; --focus: 0; }
+  [data-panel="canvas"], [data-panel="tunnel"] { --zoom: 2.65; --focus: 1; }
+  [data-panel="phone"] { --zoom: 1.9; --focus: 0.5; }
   .window[data-visible="true"] {
     opacity: 1;
     z-index: 2;
@@ -796,7 +645,7 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
 
   /* Shared Section Rhythm */
   section:not(.hero), :global(section.move-section), :global(section.phone-section), :global(section.plugins-section), :global(section.teamwork) {
-    margin-top: clamp(4.75rem, 10vw, 8.25rem);
+    margin-top: clamp(4rem, 10vw, 8.25rem);
   }
   .agents-head h2, .asks-copy h2, .devices-head h2 { margin-top: 0.55rem; }
 
@@ -1137,6 +986,7 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
   }
 
   .stage-reel {
+    --zoom: 2.65; --focus: 1;
     margin-bottom: 1.4rem;
     box-shadow: 0 18px 46px -22px rgb(0 0 0 / 0.16);
     border-radius: var(--radius-md);
@@ -1163,7 +1013,7 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
     color: var(--ink);
     border: 1px solid #283230;
     border-radius: clamp(18px, 2.5vw, 28px);
-    padding: clamp(2.25rem, 5.5vw, 4rem);
+    padding: clamp(1.5rem, 5.5vw, 4rem);
     display: grid;
     gap: 1.25rem;
   }
@@ -1196,6 +1046,10 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
     display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem;
     font-size: 0.9375rem;
   }
+  @media (pointer: coarse) {
+    .more { row-gap: 0; }
+    .more a { display: inline-flex; align-items: center; min-block-size: var(--touch); }
+  }
   .more a { color: #8adcd0; text-decoration-color: rgb(138 220 208 / 0.35); }
   .more a:hover { color: #ffffff; text-decoration-color: #ffffff; }
 
@@ -1217,14 +1071,41 @@ const forges = ["GitHub", "GitLab", "Codeberg", "Gitea", "Forgejo", "Bitbucket",
     .window.preview-window { position: static; inset: auto; overflow: visible; }
   }
   @media (max-width: 40rem) {
-    .bento, .columns { grid-template-columns: 1fr; }
+    .announce {
+      display: inline-block;
+      max-inline-size: 19rem;
+      border-radius: 1.4rem;
+      padding-inline: 1rem;
+      line-height: 1.5;
+      text-align: center;
+      text-wrap: balance;
+    }
+    .pulse { display: inline-block; margin-inline-end: 0.3rem; vertical-align: 0.1em; }
+    .terms { column-gap: 1.15rem; }
+    .terms [aria-hidden] { display: none; }
+    .columns { grid-template-columns: 1fr; gap: 0.6rem; }
+    /* A row to swipe through, out to the edges of the screen, with the next card in sight. */
+    .bento {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: min(84%, 20rem);
+      gap: 0.75rem;
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      scroll-padding-inline: var(--gutter);
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      scroll-snap-type: inline proximity;
+      scrollbar-width: none;
+    }
+    .bento::-webkit-scrollbar { display: none; }
+    .bento-card { scroll-snap-align: start; }
     .stage-top { align-items: flex-end; }
     .tabs button { padding: 0.34rem 0.68rem; font-size: 0.78125rem; }
     .agent { width: 4.5rem; margin-right: 0.35rem; }
   }
   @media (max-width: 30rem) {
     .bento-card, .mini { padding-inline: 0.85rem; }
-    .bento { grid-template-columns: minmax(0, 1fr); }
     .agent { display: none; }
     .stage-top { justify-content: center; }
   }
